@@ -242,6 +242,33 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .none{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:48px 20px;background:var(--card);border-radius:22px;box-shadow:var(--sh);color:var(--mut)}
 .none svg.i{width:34px;height:34px;color:var(--royal);margin-bottom:6px}
 .none b{color:var(--ink);font-size:17px}
+.pk{border:1px solid var(--line);border-radius:18px;padding:14px;scroll-margin-top:12px}
+.pk .hh{display:flex;align-items:center;gap:8px}.pk .hh svg.i{width:18px;height:18px;color:var(--royal)}
+.psub{margin:0 0 8px;color:var(--mut);font-size:14px}.psub:empty{display:none}
+.pg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pg>*{border-radius:10px;text-align:center;padding:6px 0 5px;font-size:14px;font-weight:600;font-family:Alexandria,sans-serif;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.pg .h{min-height:0;padding:0 0 4px;color:var(--mut);font-weight:500;font-size:12px}
+.pg .x{opacity:.3}
+.pg .bk{color:var(--mut);text-decoration:line-through;background:light-dark(#eef0f4,#141f3a)}
+.pg button{background:var(--soft);border:2px solid transparent;transition:transform .12s,border-color .2s,background .2s}
+.pg button:hover{border-color:light-dark(#c9d4ec,#2e4377)}
+.pg button:active{transform:scale(.93)}
+.pg button.on{background:var(--acc);color:var(--accink)}
+.pg .b{display:flex;gap:2px}.pg .b i{width:9px;height:4px;border-radius:2px;background:light-dark(#d3dae8,#2a3a62)}
+.pg .b i.a{background:var(--sky)}.pg .b i.m{background:var(--pm)}
+.pg button.on .b i.m{background:#fff}
+.pp{margin-top:14px;animation:in .3s}
+.pp h5{margin:0 0 8px;font-family:Alexandria,sans-serif;font-size:14px;font-weight:700}
+.po2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.per{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-weight:700;border:2px solid transparent;transition:transform .12s,box-shadow .2s}
+.per:active{transform:scale(.97)}
+.per.am{background:var(--am);color:var(--amink)}.per.pm,.per.ok{background:var(--soft);color:var(--acc)}
+.per.on{border-color:var(--royal);box-shadow:0 8px 18px -10px rgba(15,39,89,.7)}
+.per.pm.on{background:var(--pm);color:var(--pmink)}
+.pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;animation:in .3s}
+.pa.one{grid-template-columns:minmax(0,1fr)}
+.pa .btn{text-decoration:none}
+.pnote{margin:8px 0 0;font-size:13px;color:var(--mut);text-align:center}
 .key.sm{font-size:12px;gap:12px;margin-top:10px}.key.sm i{width:14px;height:6px}
 .pc.ec .mini div{background:transparent;border:1px dashed var(--line);color:var(--mut)}
 .sec h3{font-size:20px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
@@ -507,18 +534,45 @@ function openP(i){
   v.classList.toggle('has',!!p.img);
   v.innerHTML=p.img?`<span class="bg" style="background-image:url('${esc(p.img)}')"></span><img class="po" src="${esc(p.img)}" alt="غلاف فيديو ${esc(p.n)}"><span class="igp">${IG}شاهد الفيديو على Instagram</span>`:`<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg><span class="pl"><span class="bt"><svg viewBox="0 0 24 24">${P.play}</svg></span><b>${p.v?'شاهد فيديو '+esc(p.n):'الفيديو قريباً'}</b>${p.v?`<small>${IG}Instagram</small>`:''}</span>`;
   const days=[...sel].sort((a,b)=>a-b);
-  const av=p.e?'':days.map(d=>{const s=st(p,d);return `<li>${ic('day')}<span><b>${dname(d)} ${d} ديسمبر:</b> ${s==='X'?'محجوز':label(s,p.one).join(' و ')}</span></li>`}).join('');
-  const msg='السلام عليكم، أبي أحجز '+p.n+(days.length?' يوم '+days.map(d=>dname(d)+' '+d+'/12').join('، '):'');
+  const tel=p.tel||'33311820';
+  PK={i,d:days.find(d=>d>=FIRST&&st(p,d)!=='X')??null,per:null};
   const grp=(t,i,x)=>`<section class="gp"><h4>${ic(i)}${t}</h4><ul>${x.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`;
   $('dBody').innerHTML=`<div class="dh"><div><h3 id="dName"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>${p.loc?`<div class="loc">${ic('pin')}${esc(p.loc)}</div>`:''}</div>${heart(p)}</div>
-   ${p.tel?`<div class="cta"><a class="btn pri" href="https://wa.me/973${esc(p.tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('chat')}احجز عبر واتساب</a><a class="btn gh" href="tel:+973${esc(p.tel)}">${ic('phone')}<span dir="ltr">${esc(p.tel)}</span></a></div>`:''}
-   ${av?`<div><h4 class="hh">التوفر في الأيام اللي اخترتها</h4><ul class="av">${av}</ul></div>`:p.e?'<div class="soon">الجدول قريباً</div>':''}
+   <div class="cta"><a class="btn pri" href="#pk" id="goPk">${ic('cal')}${p.e?'استفسر عن الاستراحة':'اختر اليوم والفترة'}</a><a class="btn gh" href="tel:+973${esc(tel)}">${ic('phone')}<span dir="ltr">${esc(tel)}</span></a></div>
+   <section class="pk" id="pk"></section>
    ${p.prices?`<div class="prc">${p.prices.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:p.pr?`<div><h4 class="hh">الأسعار</h4><ul class="av"><li>${ic('tag')}<span>${esc(p.pr)}</span></li></ul></div>`:''}
-   ${p.e?'':`<section class="gp"><h4>${ic('cal')}جدول ديسمبر</h4><div class="mini">${miniG(p)}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div></section>`}
    ${p.times?grp('أوقات الدخول والخروج','clock',p.times):''}
    ${p.d&&p.d.length?`<div class="gps">${p.d.map(g=>grp(g.t,g.i,g.x)).join('')}</div>`:`<div><h4 class="hh">تفاصيل الاستراحة</h4><div class="soon">${p.v?'التفاصيل كاملة موجودة في الفيديو، اضغط عليه للمشاهدة.':'التفاصيل قريباً'}</div></div>`}`;
+  renderPK();
   $('dlg').showModal();
 }
+let PK={};
+const PER={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
+function renderPK(){
+  const p=pools[PK.i];if(!p)return;const tel=p.tel||'33311820';
+  const wa=t=>`https://wa.me/973${tel}?text=${encodeURIComponent(t)}`;
+  if(p.e){$('pk').innerHTML=`<h4 class="hh">${ic('chat')}الحجز والاستفسار</h4><div class="soon">الجدول قريباً. تقدر تستفسر عن الأيام المتاحة على الواتساب.</div><div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;return}
+  const start=new Date(Y,M-1,1).getDay();
+  let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
+  for(let d=1;d<=31;d++){
+    if(d<FIRST){g+=`<span class="x">${d}</span>`;continue}
+    const s=st(p,d),a=s==='B'||s==='S',m=s==='B'||s==='M';
+    g+=s==='X'?`<span class="bk" title="محجوز">${d}</span>`:`<button class="${PK.d===d?'on':''}" data-pd="${d}" aria-pressed="${PK.d===d}" aria-label="${dname(d)} ${d} ديسمبر">${d}<span class="b">${p.one?'<i class="m" style="width:20px"></i>':`<i class="${a?'a':''}"></i><i class="${m?'m':''}"></i>`}</span></button>`;
+  }
+  let pers='';
+  if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
+    pers=`<div class="pp"><h5>الفترات المتاحة يوم ${dname(PK.d)} ${PK.d}/12</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${PER[o]}</button>`).join('')}</div></div>`;}
+  let acts='';
+  if(PK.d&&PK.per){const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`;
+    acts=`<div class="pa"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، أبي أحجز '+info)}">${ic('chat')}للحجز</a><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div><p class="pnote">بيفتح لك الواتساب والرسالة جاهزة فيها اليوم والفترة.</p>`;}
+  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div>${pers}${acts}`;
+}
+$('dBody').addEventListener('click',e=>{
+  const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),g=e.target.closest('#goPk');
+  if(d){PK.d=+d.dataset.pd;PK.per=null;renderPK();$('pk').querySelector('.pp')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(r){PK.per=r.dataset.per;renderPK();$('pk').querySelector('.pa')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(g){e.preventDefault();$('pk').scrollIntoView({behavior:'smooth',block:'start'})}
+});
 $('dClose').innerHTML=ic('x');
 $('dClose').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
