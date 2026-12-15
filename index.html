@@ -265,16 +265,17 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .per.am{background:var(--am);color:var(--amink)}.per.pm,.per.ok{background:var(--soft);color:var(--acc)}
 .per.on{border-color:var(--royal);box-shadow:0 8px 18px -10px rgba(15,39,89,.7)}
 .per.pm.on{background:var(--pm);color:var(--pmink)}
-.pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;animation:in .3s}
+.pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;animation:in .3s}
+.pa .btn{min-height:58px;font-size:17px;padding-inline:10px;font-weight:800;border-radius:16px}
+.pa .btn svg.i{width:22px;height:22px}
+.pa .btn.gh{background:var(--card);border:2px solid var(--acc);color:var(--acc)}
 .pa.one{grid-template-columns:minmax(0,1fr)}
 .pa .btn{text-decoration:none}
-.pq>div:only-child{grid-column:1/-1}
-.pq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;animation:in .3s}
-.pq>div{border-radius:14px;padding:10px 8px;text-align:center;background:var(--soft)}
-.pq small{display:block;font-size:12px;color:var(--mut);line-height:1.35}
-.pq b{font-family:Alexandria,sans-serif;font-size:clamp(15px,4vw,18px);color:var(--acc)}
-.pq .pr1{background:linear-gradient(150deg,#1d3f8f,#0f2759)}.pq .pr1 small{color:#c3cde6}.pq .pr1 b{color:#fff}
-.pq.none1{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:var(--soft);color:var(--mut);font-weight:600}
+.pq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--mut);animation:in .3s}
+.pq span{display:inline-flex;align-items:center;gap:5px}
+.pq svg.i{width:15px;height:15px;color:var(--royal)}
+.pq b{font-family:Alexandria,sans-serif;font-weight:700;color:var(--acc)}
+.pq.none1{font-weight:600}
 .pnote{margin:8px 0 0;font-size:13px;color:var(--mut);text-align:center}
 .key.sm{font-size:12px;gap:12px;margin-top:10px}.key.sm i{width:14px;height:6px}
 .pc.ec .mini div{background:transparent;border:1px dashed var(--line);color:var(--mut)}
@@ -580,15 +581,15 @@ function renderPK(){
     pers=`<div class="pp"><h5>الفترات المتاحة يوم ${dname(PK.d)} ${PK.d}/12</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${PER[o]}</button>`).join('')}</div></div>`;}
   let acts='',pc='';
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
-    pc=pr?`<div class="pq"><div class="pr1"><small>${esc(pr.t)}</small><b>${pr.v} دينار</b></div>${pr.ins?`<div class="pr2"><small>مبلغ التأمين</small><b>${pr.ins} دينار</b></div>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
+    pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     acts=`<div class="pa"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، أبي أحجز '+info)}">${ic('chat')}للحجز</a><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div><p class="pnote">بيفتح لك الواتساب والرسالة جاهزة فيها اليوم والفترة.</p>`;}
-  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div>${pers}${pc}${acts}`;
+  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div>${pers}${acts}${pc}`;
 }
 $('dBody').addEventListener('click',e=>{
   const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),g=e.target.closest('#goPk');
   if(d){PK.d=+d.dataset.pd;PK.per=null;renderPK();$('pk').querySelector('.pp')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
-  else if(r){PK.per=r.dataset.per;renderPK();$('pk').querySelector('.pa')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(r){PK.per=r.dataset.per;renderPK();$('pk').querySelector('.pa')?.scrollIntoView({behavior:'smooth',block:'center'})}
   else if(g){e.preventDefault();$('pk').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 $('dClose').innerHTML=ic('x');
