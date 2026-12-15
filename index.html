@@ -235,18 +235,22 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:960px){.split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
- .app{grid-template-columns:minmax(0,1fr)}
- aside{position:static;height:auto;padding:18px 16px;gap:14px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
- .brand{flex-direction:row;align-items:center;gap:12px;padding:0}
+ .app{display:flex;flex-direction:column}
+ aside{display:contents}
+ .brand{order:1;flex-direction:row;align-items:center;gap:12px;padding:18px 16px 8px;background:#10295f;color:#fff}
  .brand svg{width:74px}
  .brand h1{font-size:18px}
  .brand .tl{margin-top:4px;font-size:12px}
- .soc{margin:0;flex-direction:row}.soc p,.soc a span{display:none}.soc a{min-height:44px;min-width:44px;padding:0;justify-content:center}
- nav{position:fixed;bottom:0;inset-inline:0;z-index:5;flex-direction:row;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:light-dark(rgba(255,255,255,.92),rgba(10,26,61,.94));backdrop-filter:blur(12px);border-top:1px solid var(--line)}
- nav button{flex:1;justify-content:center;color:var(--mut);font-size:14px}
- nav button[aria-current=page]{background:var(--acc);color:var(--accink)}
+ .soc{order:2;margin:0;flex-direction:row;padding:4px 16px 16px;background:#10295f;color:#fff}
+ .soc p{display:none}
+ .soc a{flex:1;min-height:42px;justify-content:center;font-size:14px}
+ .soc a span{display:none}
+ nav{order:3;position:sticky;top:0;z-index:5;flex-direction:row;gap:6px;padding:10px 12px;background:light-dark(rgba(255,255,255,.95),rgba(10,26,61,.95));backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 6px 16px -12px rgba(15,39,89,.5)}
+ nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:6px 4px;color:var(--mut);font-size:13px;text-align:center;line-height:1.2}
+ nav button:hover{background:var(--soft);color:var(--acc)}
+ nav button[aria-current=page]{background:var(--acc);color:var(--accink);box-shadow:none}
  nav .cnt{display:none}
- main{padding-bottom:96px}
+ main{order:4;padding-top:18px}
  .wm{inset-inline-start:0}
 }
 @media(max-width:520px){.day{min-height:58px;padding:6px 2px}.day small{font-size:11px}.day b{font-size:16px}.kpi{padding:12px}.kpi .num{font-size:22px}.kpi .ic{width:38px;height:38px}.day .w{display:none}}
