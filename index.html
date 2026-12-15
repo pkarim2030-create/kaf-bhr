@@ -268,6 +268,13 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;animation:in .3s}
 .pa.one{grid-template-columns:minmax(0,1fr)}
 .pa .btn{text-decoration:none}
+.pq>div:only-child{grid-column:1/-1}
+.pq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;animation:in .3s}
+.pq>div{border-radius:14px;padding:10px 8px;text-align:center;background:var(--soft)}
+.pq small{display:block;font-size:12px;color:var(--mut);line-height:1.35}
+.pq b{font-family:Alexandria,sans-serif;font-size:clamp(15px,4vw,18px);color:var(--acc)}
+.pq .pr1{background:linear-gradient(150deg,#1d3f8f,#0f2759)}.pq .pr1 small{color:#c3cde6}.pq .pr1 b{color:#fff}
+.pq.none1{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:var(--soft);color:var(--mut);font-weight:600}
 .pnote{margin:8px 0 0;font-size:13px;color:var(--mut);text-align:center}
 .key.sm{font-size:12px;gap:12px;margin-top:10px}.key.sm i{width:14px;height:6px}
 .pc.ec .mini div{background:transparent;border:1px dashed var(--line);color:var(--mut)}
@@ -383,7 +390,7 @@ const Y=2026,M=12,FIRST=15,LAST=31,TODAY=15;
 // v: رابط فيديو انستغرام، d: تفاصيل الاستراحة (قائمة)
 // a: S = صباح فقط، M = مساء فقط، X = محجوز الفترتين. أي يوم غير مذكور = الفترتين متوفرة
 const pools=[
- {n:'استراحة (8)',v:'https://www.instagram.com/reel/DgiJzg1O-4I/',img:'img/r8.jpg',u:'14 ديسمبر',pr:'عادي 40 د.ب · إجازة 45 د.ب',a:{18:'M',20:'S',21:'S',25:'X'},tel:'33311820',
+ {n:'استراحة (8)',rate:{r:40,h:45,ins:20},v:'https://www.instagram.com/reel/DgiJzg1O-4I/',img:'img/r8.jpg',u:'14 ديسمبر',pr:'عادي 40 د.ب · إجازة 45 د.ب',a:{18:'M',20:'S',21:'S',25:'X'},tel:'33311820',
   loc:'بوري – مباشرة بعد النفق',
   d:[
    {t:'مواصفات الاستراحة',i:'home',x:['المساحة 350 متر مربع','مناسبة للعائلات والشباب والمناسبات']},
@@ -395,10 +402,10 @@ const pools=[
   ],
   times:['الفترة الصباحية: من 8 صباحاً إلى 4 عصراً','الفترة المسائية: من 8 مساءً إلى 4 صباحاً'],
   prices:[['الأيام العادية','40 دينار'],['أيام الإجازات','45 دينار'],['مبلغ التأمين','20 دينار']]},
- {n:'استراحة (51)',u:'14 ديسمبر',pr:'عادي 40 · ويكند 60 · العيد الوطني 80 · راس السنة 100',a:{17:'S'}},
+ {n:'استراحة (51)',rate:{r:40,h:60,sp:{16:[80,'العيد الوطني'],17:[80,'العيد الوطني'],31:[100,'راس السنة']}},u:'14 ديسمبر',pr:'عادي 40 · ويكند 60 · العيد الوطني 80 · راس السنة 100',a:{17:'S'}},
  {n:'استراحة (6)',u:'14 ديسمبر',a:{15:'S',16:'S',22:'S',31:'S'}},
  {n:'مخيم (45)',u:'15 ديسمبر',a:{31:'X'},one:1},
- {n:'استراحة (44)',v:'https://www.instagram.com/reel/DYRka7LNK59/',img:'img/r44.jpg',u:'9 ديسمبر',a:{},tel:'33311820',
+ {n:'استراحة (44)',rate:{r:35,h:45,ins:30},v:'https://www.instagram.com/reel/DYRka7LNK59/',img:'img/r44.jpg',u:'9 ديسمبر',a:{},tel:'33311820',
   loc:'الهملة – البحرين',
   d:[
    {t:'مواصفات الاستراحة',i:'home',x:['المساحة 150 متر مربع','تتسع حتى 10 أشخاص كحد أقصى']},
@@ -414,7 +421,7 @@ const pools=[
   prices:[['الأيام العادية','35 دينار'],['الويكند','45 دينار'],['مبلغ التأمين','30 دينار']]},
  {n:'استراحة (45)',u:'28 نوفمبر',a:{18:'S'},old:1},
  {n:'استراحة (35)',u:'2 ديسمبر',a:{},old:1},
- {n:'استراحة (80)',v:'https://www.instagram.com/reel/Dgf1YK1uPwk/',img:'img/r80.jpg',u:'15 ديسمبر',a:{},tel:'33311820',loc:'الهملة',
+ {n:'استراحة (80)',dayRate:{0:[60,'الأيام العادية، 8 ساعات تختارون وقتها'],1:[60,'الأيام العادية، 8 ساعات تختارون وقتها'],2:[60,'الأيام العادية، 8 ساعات تختارون وقتها'],3:[60,'الأيام العادية، 8 ساعات تختارون وقتها'],4:[80,'الخميس، من 5 مساءً حتى 5 صباحاً'],5:[100,'الجمعة، من 2 ظهراً حتى 5 صباحاً (أو 80 دينار لفترة 8 ساعات)'],6:[90,'السبت، من 2 ظهراً حتى 5 صباحاً (أو 70 دينار لفترة 10 ساعات)']},v:'https://www.instagram.com/reel/Dgf1YK1uPwk/',img:'img/r80.jpg',u:'15 ديسمبر',a:{},tel:'33311820',loc:'الهملة',
   d:[
    {t:'مرافق الاستراحة',i:'tent',x:['خيمة شتوية بأجواء راقية تتسع لـ 20 شخص','جلسات أرضية بنظام الكشتة تتسع لـ 12 شخص مع مشب نار غاز','مشب نار حطب مع جلسة كراسي تتسع لـ 15 شخص','جلسة خارجية مع دفاية خارجية كبيرة تتسع لـ 15 شخص']},
    {t:'إضافات',i:'star',x:['ألعاب متنوعة للأطفال','الحطب مجاناً','أجواء شتوية مميزة للأهل والأحباب']}
@@ -425,7 +432,7 @@ const pools=[
  {n:'استراحة (54)',a:{},e:1},
  {n:'استراحة (5)',a:{},e:1},
  {n:'استراحة (84)',a:{},e:1},
- {n:'استراحة (85)',a:{},e:1,v:'https://www.instagram.com/reel/DZvWksnRbxd/',img:'img/r85.jpg',tel:'33311820',loc:'الهملة',
+ {n:'استراحة (85)',rate:{r:45,h:70,ins:20},a:{},e:1,v:'https://www.instagram.com/reel/DZvWksnRbxd/',img:'img/r85.jpg',tel:'33311820',loc:'الهملة',
   d:[
    {t:'السعة',i:'home',x:['من 20 إلى 25 شخص (شامل الأطفال)']},
    {t:'مناسبة لـ',i:'star',x:['التجمعات العائلية','تجمعات الشباب','الحفلات والمناسبات']},
@@ -547,6 +554,15 @@ function openP(i){
   $('dlg').showModal();
 }
 let PK={};
+function priceOf(p,d,per){
+  const wd=new Date(Y,M-1,d).getDay();
+  if(p.dayRate){const [v,t]=p.dayRate[wd];return {v,t,ins:p.rate?.ins}}
+  if(!p.rate)return null;
+  const R=p.rate;
+  if(R.sp&&R.sp[d])return {v:R.sp[d][0],t:R.sp[d][1],ins:R.ins};
+  const hol=wd===5||(wd===4&&per==='M')||(wd===6&&per==='S');
+  return {v:hol?R.h:R.r,t:hol?'سعر الحجز للإجازة':'سعر الحجز لليوم العادي',ins:R.ins};
+}
 const PER={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
 function renderPK(){
   const p=pools[PK.i];if(!p)return;const tel=p.tel||'33311820';
@@ -562,10 +578,12 @@ function renderPK(){
   let pers='';
   if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
     pers=`<div class="pp"><h5>الفترات المتاحة يوم ${dname(PK.d)} ${PK.d}/12</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${PER[o]}</button>`).join('')}</div></div>`;}
-  let acts='';
-  if(PK.d&&PK.per){const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`;
+  let acts='',pc='';
+  if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
+    pc=pr?`<div class="pq"><div class="pr1"><small>${esc(pr.t)}</small><b>${pr.v} دينار</b></div>${pr.ins?`<div class="pr2"><small>مبلغ التأمين</small><b>${pr.ins} دينار</b></div>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
+    const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     acts=`<div class="pa"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، أبي أحجز '+info)}">${ic('chat')}للحجز</a><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div><p class="pnote">بيفتح لك الواتساب والرسالة جاهزة فيها اليوم والفترة.</p>`;}
-  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div>${pers}${acts}`;
+  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div>${pers}${pc}${acts}`;
 }
 $('dBody').addEventListener('click',e=>{
   const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),g=e.target.closest('#goPk');
