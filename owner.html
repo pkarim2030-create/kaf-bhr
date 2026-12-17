@@ -174,12 +174,15 @@ async function load(){
   drawKey();draw();drawPhones();bar();
 }
 
-const LBL=s=>pool.one?(s==='X'?'محجوز':'متوفر'):({B:'الفترتين',S:'صباح',M:'مساء',X:'محجوز'})[s];
+const KC=window.KAF_COLORS,HOL=new Set(window.KAF_MONTH.hol||[]);
+const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s; // الإجازة الرسمية تبين بالوردي إذا اليوم متاح
+const LBL=(s,d)=>{const v=vis(d,s);return pool.one&&v==='X'?'محجوز':KC[v].sh};
+const LT=s=>pool.one&&s==='X'?'محجوز':KC[s].t;
 function drawKey(){
-  const k=pool.one?[['B','متوفر'],['X','محجوز']]:[['B','متوفر الفترتين'],['S','الصباح بس متوفر'],['M','المساء بس متوفر'],['X','محجوز كامل']];
-  $('key').innerHTML=k.map(([c,t])=>`<span><i class="s-${c}"></i>${t}</span>`).join('');
+  const k=(pool.one?['B','X','C','H']:['B','M','S','X','C','H']);
+  $('key').innerHTML=k.map(c=>`<span><i class="s-${c}"></i>${c==='B'&&pool.one?'متاح':LT(c)}</span>`).join('');
 }
-const st=d=>{const v=a[d];return pool.one?(v==='X'?'X':'B'):(v||'B')};
+const st=d=>{const v=a[d];return pool.one?(v==='X'||v==='C'?v:'B'):(v||'B')};
 // الفترات المحجوزة في يوم: S صباح، M مساء، A اليوم كامل
 const PERS=()=>pool.one?['A']:['S','M'];
 const PNAME={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
@@ -191,7 +194,7 @@ function draw(){
   for(let d=1;d<=DAYS;d++){
     const off=d<START,s=st(d),ch=(orig[d]||'B')!==(a[d]||'B');
     h+=off?`<button class="day" disabled><b>${d}</b></button>`
-      :`<button class="day s-${s}${ch?' ch':''}${now.getDate()===d&&now.getMonth()+1===M?' td':''}" data-d="${d}" aria-label="${DW[new Date(Y,M-1,d).getDay()]} ${d}: ${LBL(s)}${hasBk(d)?'، فيه تفاصيل حجز':''}">${hasBk(d)?'<span class="bdot" aria-hidden="true"></span>':''}<b>${d}</b><small>${LBL(s)}</small></button>`;
+      :`<button class="day s-${vis(d,s)}${ch?' ch':''}${now.getDate()===d&&now.getMonth()+1===M?' td':''}" data-d="${d}" aria-label="${DW[new Date(Y,M-1,d).getDay()]} ${d}: ${LT(vis(d,s))}${hasBk(d)?'، فيه تفاصيل حجز':''}">${hasBk(d)?'<span class="bdot" aria-hidden="true"></span>':''}<b>${d}</b><small>${LBL(s,d)}</small></button>`;
   }
   $('grid').innerHTML=h;
   $('pu').textContent=upd?'آخر تحديث للجدول: '+fmt(upd):'ما انحفظ جدول للحين. الجدول اللي تشوفه هو الموجود على الموقع حالياً.';
@@ -210,7 +213,8 @@ function openDay(d){
   const t={};for(const k of PERS())t[k]={on:booked(d,k),...(bk[d]?.[k]||{n:'',p:'',s:'',t:'',d:'',tot:''})};
   DD={d,t};
   $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
-  $('ddp').innerHTML=PERS().map(k=>`<section class="per" data-k="${k}">
+  DD.closed=st(d)==='C';
+  $('ddp').innerHTML=(HOL.has(d)?'<p class="holn">هذا اليوم إجازة رسمية، ويطلع بالوردي إذا كان متاح.</p>':'')+`<div class="dayc"><span>حالة اليوم</span><div class="tg"><button type="button" data-cl="0">${ic('ok')}مفتوح</button><button type="button" data-cl="1">${ic('x')}مغلق</button></div></div>`+PERS().map(k=>`<section class="per" data-k="${k}">
     <div class="ph2"><b>${PNAME[k]}</b><div class="tg"><button type="button" data-on="0">${ic('ok')}متوفر</button><button type="button" data-on="1">${ic('x')}محجوز</button></div></div>
     <div class="bf">
       ${k==='M'?'<button type="button" class="btn gh sm cp" data-cp="1">نفس حاجز الفترة الصباحية</button>':''}
@@ -223,15 +227,16 @@ function openDay(d){
       <div class="f rem"><span>الباقي</span><b data-rem>—</b></div></div>
       <label class="f">ملاحظات<textarea class="inp" data-f="t" maxlength="300" rows="2" placeholder="مثلاً: دفع العربون، عدد الأشخاص…"></textarea></label>
     </div></section>`).join('');
-  for(const k of PERS())fillPer(k);
+  for(const k of PERS())fillPer(k);fillClosed();
   if(!$('dd').open)$('dd').showModal();
 }
-openDay.re=()=>{const keep=DD;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k)};
+openDay.re=()=>{const keep=DD;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k);fillClosed()};
 const FF=['n','p','s','t','d','tot'];
 const num=v=>{const x=parseFloat(String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d.]/g,''));return isNaN(x)?null:x};
 const bd=v=>(Math.round(v*1000)/1000).toString();
 function remOf(b){const t=num(b.tot),d=num(b.d);return t==null?null:t-(d||0)}
 function showRem(sec){const r=remOf({tot:sec.querySelector('[data-f="tot"]').value,d:sec.querySelector('[data-f="d"]').value});const el=sec.querySelector('[data-rem]');el.textContent=r==null?'—':bd(r)+' د.ب';el.classList.toggle('neg',r!=null&&r<0)}
+function fillClosed(){for(const b of $('ddp').querySelectorAll('[data-cl]'))b.setAttribute('aria-pressed',String((b.dataset.cl==='1')===DD.closed));for(const sec of $('ddp').querySelectorAll('.per'))sec.hidden=DD.closed}
 function fillPer(k){
   const sec=$('ddp').querySelector(`[data-k="${k}"]`),v=DD.t[k];
   for(const b of sec.querySelectorAll('[data-on]'))b.setAttribute('aria-pressed',String(b.dataset.on==='1'===v.on));
@@ -243,6 +248,7 @@ function fillPer(k){
 function srcChips(sec){const v=sec.querySelector('[data-f="s"]').value;for(const c of sec.querySelectorAll('[data-src]'))c.setAttribute('aria-pressed',String(c.dataset.src===v))}
 function readPer(k){const sec=$('ddp').querySelector(`[data-k="${k}"]`);for(const f of FF)DD.t[k][f]=sec.querySelector(`[data-f="${f}"]`).value}
 $('ddp').addEventListener('click',e=>{
+  const cl=e.target.closest('[data-cl]');if(cl){for(const k of PERS())readPer(k);DD.closed=cl.dataset.cl==='1';fillClosed();return}
   const sec=e.target.closest('.per');if(!sec)return;const k=sec.dataset.k;
   const on=e.target.closest('[data-on]'),src=e.target.closest('[data-src]'),cp=e.target.closest('[data-cp]');
   if(on){readPer(k);DD.t[k].on=on.dataset.on==='1';fillPer(k);if(k==='S'&&DD.t.M)fillPer('M');if(DD.t[k].on)sec.querySelector('[data-f="n"]').focus()}
@@ -254,11 +260,11 @@ $('ddp').addEventListener('click',e=>{
 $('ddp').addEventListener('input',e=>{const f=e.target.dataset.f,sec=e.target.closest('.per');if(f==='s')srcChips(sec);if(f==='d'||f==='tot')showRem(sec)});
 $('ddok').onclick=()=>{
   const {d,t}=DD;for(const k of PERS())readPer(k);
-  let s;if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
+  let s;if(DD.closed)s='C';else if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
   if(s==='B')delete a[d];else a[d]=s;
   const rec={};for(const k of PERS()){const v=t[k];const r={n:v.n.trim(),p:v.p.trim(),s:v.s.trim(),t:v.t.trim(),d:v.d.trim(),tot:v.tot.trim()};if(v.on&&Object.values(r).some(Boolean))rec[k]=r;
     if(v.on&&r.s&&!SRC().includes(r.s)){mySrc=[...mySrc,r.s].slice(-30);saveSrc()}}
-  if(Object.keys(rec).length)bk[d]=rec;else delete bk[d];
+  if(Object.keys(rec).length&&!DD.closed)bk[d]=rec;else delete bk[d];
   $('dd').close();draw();bar();
 };
 $('ddx').onclick=()=>$('dd').close();
@@ -298,12 +304,13 @@ $('sb').onclick=save;
 addEventListener('beforeunload',e=>{if(pool&&!$('dash').hidden&&dirty()){e.preventDefault();e.returnValue=''}});
 
 function msg(){
-  const av=[],bk=[];
-  for(let d=START;d<=DAYS;d++){const s=st(d),dn=DW[new Date(Y,M-1,d).getDay()]+' '+d+'/'+M;
-    if(s==='X')bk.push(d);else av.push('• '+dn+(pool.one?'':': '+({B:'صباح ومساء',S:'صباح',M:'مساء'})[s]));}
+  const av=[],bk=[],cl=[];
+  for(let d=START;d<=DAYS;d++){const s=st(d),dn=DW[new Date(Y,M-1,d).getDay()]+' '+d+'/'+M+(HOL.has(d)?' (إجازة رسمية)':'');
+    if(s==='X')bk.push(d);else if(s==='C')cl.push(d);else av.push('• '+dn+(pool.one?'':': '+({B:'الفترتين متاحة',S:'الصباح متاح',M:'المساء متاح'})[s]));}
   let t='📅 جدول '+NAME()+' – '+MN[M-1]+' '+Y+'\n';
   t+='\n✅ الأيام المتوفرة:\n'+(av.length?av.join('\n'):'كل الأيام محجوزة');
-  if(bk.length)t+='\n\n⛔ محجوز: '+bk.join('، ');
+  if(bk.length)t+='\n\n🔴 محجوز: '+bk.join('، ');
+  if(cl.length)t+='\n⚫ مغلق: '+cl.join('، ');
   t+='\n\nللحجز والتفاصيل:\n'+location.origin+'/';
   return t;
 }
@@ -363,7 +370,7 @@ $('rf').addEventListener('submit',async e=>{
 
 // ===== صورة الجدول =====
 const FA='Alexandria,"IBM Plex Sans Arabic",sans-serif',FB='"IBM Plex Sans Arabic",Tahoma,sans-serif';
-const COL={B:['#e3f6ec','#146c43'],S:['#dcf0fc','#0b5f8f'],M:['#0f2759','#ffffff'],X:['#fde8e8','#a3242f']};
+const COL=Object.fromEntries(Object.entries(window.KAF_COLORS).map(([k,v])=>[k,[v.bg,v.ink,v.line]]));
 let fontsOk=null;
 const loadFonts=()=>fontsOk||(fontsOk=Promise.all(['800 60px Alexandria','700 40px Alexandria','600 24px "IBM Plex Sans Arabic"','500 24px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f,'أبجد 123'))).catch(()=>{}));
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -372,7 +379,7 @@ async function makeImg(){
   await loadFonts();
   const W=1080,P=48,G=12,cw=(W-2*P-6*G)/7,ch=128;
   const s0=new Date(Y,M-1,1).getDay(),rows=Math.ceil((s0+DAYS)/7);
-  const HEAD=250,gy=HEAD+50+44,H=gy+rows*(ch+G)+150;
+  const HEAD=250,gy=HEAD+50+44,H=gy+rows*(ch+G)+210;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='middle';
   c.fillStyle='#f3f5fa';c.fillRect(0,0,W,H);
@@ -388,20 +395,26 @@ async function makeImg(){
   for(let d=1;d<=DAYS;d++){
     const k=s0+d-1,col=k%7,row=Math.floor(k/7),x=X(col),y=gy+row*(ch+G);
     if(d<START){rr(c,x,y,cw,ch,20);c.fillStyle='#e8ecf4';c.fill();c.fillStyle='#b3bccd';c.font=`700 38px ${FA}`;c.fillText(d,x+cw/2,y+ch/2);continue}
-    const st0=st(d),[bg,ink]=COL[st0];
-    rr(c,x,y,cw,ch,20);c.fillStyle=bg;c.fill();
+    const st0=st(d),v=vis(d,st0),[bg,ink,line]=COL[v];
+    rr(c,x,y,cw,ch,20);c.fillStyle=bg;c.fill();if(line){c.strokeStyle=line;c.lineWidth=2.5;c.stroke()}
     c.fillStyle=ink;c.font=`700 42px ${FA}`;c.fillText(d,x+cw/2,y+50);
-    c.font=`600 23px ${FB}`;c.fillText(LBL(st0)==='الفترتين'?'صباح ومساء':LBL(st0),x+cw/2,y+98);
+    c.font=`600 23px ${FB}`;c.fillText(LBL(st0,d),x+cw/2,y+98);
   }
   // دليل الألوان
-  const lg=pool.one?[['B','متوفر'],['X','محجوز']]:[['B','صباح ومساء'],['S','صباح بس'],['M','مساء بس'],['X','محجوز']];
-  c.font=`600 26px ${FB}`;
-  const items=lg.map(([k,t])=>({k,t,w:c.measureText(t).width+44}));
-  const tot=items.reduce((a,b)=>a+b.w,0)+(items.length-1)*28;
-  let lx=W/2+tot/2;const ly=gy+rows*(ch+G)+42;
-  c.textAlign='right';
-  for(const it of items){rr(c,lx-28,ly-14,28,28,8);c.fillStyle=COL[it.k][0];c.fill();if(it.k==='B'||it.k==='S'||it.k==='X'){c.strokeStyle=COL[it.k][1];c.lineWidth=2;c.stroke()}
-    c.fillStyle='#0f1c38';c.fillText(it.t,lx-40,ly+1);lx-=it.w+28}
+  const keys=pool.one?['B','X','C','H']:['B','M','S','X','C','H'];
+  const lg=keys.map(k=>[k,k==='B'&&pool.one?'متاح':LT(k)]);
+  c.font=`600 25px ${FB}`;c.textAlign='right';
+  const per=3,rowsL=[lg.slice(0,per),lg.slice(per)].filter(r=>r.length);
+  let ly=gy+rows*(ch+G)+40;
+  for(const r of rowsL){
+    const items=r.map(([k,t])=>({k,t,w:c.measureText(t).width+44}));
+    const tot=items.reduce((a,b)=>a+b.w,0)+(items.length-1)*30;
+    let lx=W/2+tot/2;
+    for(const it of items){const [bg,,line]=COL[it.k];rr(c,lx-28,ly-14,28,28,8);c.fillStyle=bg;c.fill();if(line){c.strokeStyle=line;c.lineWidth=2;c.stroke()}
+      c.fillStyle='#0f1c38';c.fillText(it.t,lx-40,ly+1);lx-=it.w+30}
+    ly+=46;
+  }
+  ly-=46;
   c.textAlign='center';c.fillStyle='#66708a';c.font=`500 24px ${FB}`;
   const u=upd?new Date(upd):new Date();
   c.fillText('آخر تحديث: '+u.getDate()+' '+MN[u.getMonth()]+' '+u.getFullYear(),W/2,ly+66);

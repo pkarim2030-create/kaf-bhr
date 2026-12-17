@@ -89,7 +89,7 @@ export const USER_RE = /^[a-z0-9_.-]{3,32}$/;
 export const POOL_RE = /^[a-z]\d{1,4}$/;
 const MONTH_RE = /^20\d\d-(0[1-9]|1[0-2])$/;
 
-// الجدول: { "2026-12": { "18": "M", "25": "X" } }  — S صباح بس، M مساء بس، X محجوز
+// الجدول: { "2026-12": { "18": "M", "25": "X" } }  — M محجوز صباحي، S محجوز مسائي، X محجوز الفترتين، C مغلق
 export function cleanMonths(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const out = {};
@@ -105,7 +105,7 @@ export function cleanMonths(input) {
       const n = Number(d);
       if (!Number.isInteger(n) || n < 1 || n > days) return null;
       if (v === "B") continue;
-      if (!["S", "M", "X"].includes(v)) return null;
+      if (!["S", "M", "X", "C"].includes(v)) return null;
       out[mk][String(n)] = v;
     }
   }

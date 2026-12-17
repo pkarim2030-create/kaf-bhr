@@ -304,6 +304,25 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .stop .pc{flex-direction:row;align-items:center}
 .stop p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 
+
+/* ألوان الجدول: أبيض متاح، أصفر محجوز صباحي، أزرق محجوز مسائي، أحمر محجوز الفترتين، أسود مغلق، وردي إجازة رسمية */
+.k-B{background:#fff!important;color:#0f2759!important;box-shadow:inset 0 0 0 1.5px #cfd7e6}
+.k-M{background:#fcd34d!important;color:#5b3d00!important}
+.k-S{background:#2f7de1!important;color:#fff!important}
+.k-X{background:#e5484d!important;color:#fff!important}
+.k-C{background:#14161c!important;color:#fff!important}
+.k-H{background:#f9a8d4!important;color:#831843!important}
+.key i[class^=k-]{width:16px;height:16px;border-radius:5px}
+.key.sm i[class^=k-]{width:13px;height:13px;border-radius:4px}
+.key{row-gap:8px}
+.mini div[class^=k-]{padding:6px 0}
+.pg span[class^=k-]{opacity:.9;cursor:not-allowed}
+.pg button[class^=k-].on{outline:3px solid var(--acc);outline-offset:2px}
+.knote{margin:8px 0 0;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.knote i{display:inline-block;width:16px;height:16px;border-radius:5px;border:1.5px dashed var(--mut)}
+.day.hol:not(.sel){background:light-dark(#fde4f1,#3a1730);border-color:light-dark(#f9a8d4,#7a2d58)}
+.day.hol:not(.sel) b{color:light-dark(#9d174d,#f9a8d4)}
+.chip.am,.chip.pm{background:var(--soft);color:var(--acc)}
 /* responsive */
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:960px){.split{grid-template-columns:minmax(0,1fr)}}
@@ -396,7 +415,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
     </section>
 
     <section class="view" id="vPools">
-      <div class="key"><span><i style="background:var(--sky)"></i>صباح متوفر</span><span><i style="background:var(--pm)"></i>مساء متوفر</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span><span><i style="border:1.5px dashed var(--mut)"></i>الجدول قريباً</span></div>
+      <div id="pkey"></div>
       <div class="cards" id="cards"></div>
       <div class="sec"><h3 id="stopH">غير متاحة حالياً</h3><div class="stop" id="nod"></div></div>
     </section>
@@ -431,8 +450,13 @@ const LOGO='<g class="g"><polygon points="327,620 506,620 520,636 327,636"/><pol
 document.querySelectorAll('.brand svg,.wm svg').forEach(s=>s.innerHTML=LOGO);
 
 const dows=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const st=(p,d)=>p.a[d]||'B';
-const fits=(s,f)=>s!=='X'&&(f==='any'||(f==='both'?s==='B':(s==='B'||s===f)));
+const st=(p,d)=>{const v=p.a[d]||'B';return p.one&&v!=='X'&&v!=='C'?'B':v};
+const NA=s=>s==='X'||s==='C'; // محجوز الفترتين أو مغلق
+const KC=window.KAF_COLORS,HOL=new Set(window.KAF_MONTH.hol||[]);
+const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s;
+const ktxt=(k,one)=>one&&k==='X'?'محجوز':one&&k==='B'?'متاح':KC[k].t;
+const legend=(one,sm)=>`<div class="key${sm?' sm':''}">${(one?['B','X','C','H']:['B','M','S','X','C','H']).map(k=>`<span><i class="k-${k}"></i>${ktxt(k,one)}</span>`).join('')}</div>`;
+const fits=(s,f)=>!NA(s)&&(f==='any'||(f==='both'?s==='B':(s==='B'||s===f)));
 const label=(s,one)=>one?['متوفر']:s==='B'?['صباح','مساء']:s==='S'?['صباح']:s==='M'?['مساء']:[];
 const dname=d=>dows[new Date(Y,M-1,d).getDay()];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -455,7 +479,7 @@ $('stopH').innerHTML=ic('pause')+'غير متاحة حالياً';
 
 function kpis(){
   const d=[...sel].sort((a,b)=>a-b)[0];
-  const c=t=>d?act.filter(p=>{const s=st(p,d);return s!=='X'&&(t==='any'||s==='B'||s===t)}).length:'—';
+  const c=t=>d?act.filter(p=>{const s=st(p,d);return !NA(s)&&(t==='any'||s==='B'||s===t)}).length:'—';
   const k=[
     ['home',act.length,'استراحات وبرك متاحة'],
     ['ok',c('any'),d?'متوفر '+dname(d)+' '+d:'اختر يوم',1],
@@ -471,7 +495,7 @@ function grid(){
     const off=d<FIRST, wd=new Date(Y,M-1,d).getDay(), we=wd>=4;
     const n=off?0:act.filter(p=>fits(st(p,d),f)).length;
     const pct=off?0:Math.round(n/act.length*100);
-    h+=`<button class="day${we?' we':''}${sel.has(d)?' sel':''}${d===TODAY?' today':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${sel.has(d)}" aria-label="${d} ديسمبر${off?'':'، '+n+' متوفر'}"><b>${d}</b>${off?'':`<small>${n}<span class="w"> متوفر</span></small><span class="meter"><i style="width:${pct}%"></i></span>`}</button>`;
+    h+=`<button class="day${we?' we':''}${HOL.has(d)&&!off?' hol':''}${sel.has(d)?' sel':''}${d===TODAY?' today':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${sel.has(d)}" aria-label="${d} ديسمبر${off?'':'، '+n+' متوفر'}"><b>${d}</b>${off?'':`<small>${n}<span class="w"> متوفر</span></small><span class="meter"><i style="width:${pct}%"></i></span>`}</button>`;
   }
   $('grid').innerHTML=h;
 }
@@ -488,10 +512,10 @@ function miniG(p){
   const start=new Date(Y,M-1,1).getDay();
   let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
     for(let d=1;d<=31;d++){
-      if(p.e){g+=`<div>${d}<span class="b"><i></i><i></i></span></div>`;continue}
+      if(p.e){g+=`<div>${d}</div>`;continue}
       if(d<FIRST){g+=`<div class="x">${d}</div>`;continue}
-      const s=st(p,d),a=s==='B'||s==='S',m=s==='B'||s==='M';
-      g+=`<div title="${label(s,p.one).join(' و ')||'محجوز'}">${d}<span class="b">${p.one?`<i class="${s!=='X'?'m':''}" style="width:20px"></i>`:`<i class="${a?'a':''}"></i><i class="${m?'m':''}"></i>`}</span></div>`;
+      const v=vis(d,st(p,d));
+      g+=`<div class="k-${v}" title="${ktxt(v,p.one)}">${d}</div>`;
     }
   return g;
 }
@@ -514,7 +538,7 @@ function openP(i){
   v.innerHTML=p.img?`<span class="bg" style="background-image:url('${esc(p.img)}')"></span><img class="po" src="${esc(p.img)}" alt="غلاف فيديو ${esc(p.n)}"><span class="igp">${IG}شاهد الفيديو على Instagram</span>`:`<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg><span class="pl"><span class="bt"><svg viewBox="0 0 24 24">${P.play}</svg></span><b>${p.v?'شاهد فيديو '+esc(p.n):'الفيديو قريباً'}</b>${p.v?`<small>${IG}Instagram</small>`:''}</span>`;
   const days=[...sel].sort((a,b)=>a-b);
   const tel=p.tel||'33311820';
-  PK={i,d:days.find(d=>d>=FIRST&&st(p,d)!=='X')??null,per:null};
+  PK={i,d:days.find(d=>d>=FIRST&&!NA(st(p,d)))??null,per:null};
   const grp=(t,i,x)=>`<section class="gp"><h4>${ic(i)}${t}</h4><ul>${x.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`;
   $('dBody').innerHTML=`<div class="dh"><div><h3 id="dName"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>${p.loc?`<div class="loc">${ic('pin')}${esc(p.loc)}</div>`:''}</div>${heart(p)}</div>
    <div class="cta"><a class="btn pri" href="#pk" id="goPk">${ic('cal')}${p.e?'استفسر عن الاستراحة':'اختر اليوم والفترة'}</a><a class="btn gh" href="tel:+973${esc(tel)}">${ic('phone')}<span dir="ltr">${esc(tel)}</span></a></div>
@@ -544,8 +568,8 @@ function renderPK(){
   let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
   for(let d=1;d<=31;d++){
     if(d<FIRST){g+=`<span class="x">${d}</span>`;continue}
-    const s=st(p,d),a=s==='B'||s==='S',m=s==='B'||s==='M';
-    g+=s==='X'?`<span class="bk" title="محجوز">${d}</span>`:`<button class="${PK.d===d?'on':''}" data-pd="${d}" aria-pressed="${PK.d===d}" aria-label="${dname(d)} ${d} ديسمبر">${d}<span class="b">${p.one?'<i class="m" style="width:20px"></i>':`<i class="${a?'a':''}"></i><i class="${m?'m':''}"></i>`}</span></button>`;
+    const s=st(p,d),v=vis(d,s);
+    g+=NA(s)?`<span class="k-${v}" title="${ktxt(v,p.one)}">${d}</span>`:`<button class="k-${v}${PK.d===d?' on':''}" data-pd="${d}" aria-pressed="${PK.d===d}" aria-label="${dname(d)} ${d} ديسمبر، ${ktxt(v,p.one)}">${d}</button>`;
   }
   let pers='';
   if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
@@ -555,7 +579,7 @@ function renderPK(){
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     acts=`<div class="pa"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، أبي أحجز '+info)}">${ic('chat')}للحجز</a><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div><p class="pnote">بيفتح لك الواتساب والرسالة جاهزة فيها اليوم والفترة.</p>`;}
-  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div><div class="key sm"><span><i style="background:var(--sky)"></i>صباح</span><span><i style="background:var(--pm)"></i>مساء</span><span><i style="background:light-dark(#d3dae8,#2a3a62)"></i>محجوز</span></div>${pers}${acts}${pc}`;
+  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
 }
 $('dBody').addEventListener('click',e=>{
   const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),g=e.target.closest('#goPk');
@@ -625,6 +649,7 @@ document.addEventListener('click',e=>{
   const n=b.dataset.f;fav.has(n)?fav.delete(n):fav.add(n);saveFav();gal();
   const mh=$('dBody').querySelector('.hb');if(mh&&mh.dataset.f===n){const on=fav.has(n);mh.classList.toggle('on',on);mh.setAttribute('aria-pressed',on)}
 },true);
+$('pkey').innerHTML=legend(0)+'<p class="knote"><i></i>الجدول قريباً: الاستراحة للحين ما نزّلت جدولها</p>';
 render();cards();gal();
 // الجداول المباشرة: كل صاحب استراحة يحدّث جدوله من لوحته، والموقع يقرأها هنا
 {
