@@ -7,6 +7,12 @@
 <meta name="robots" content="noindex">
 <title>لوحة صاحب الاستراحة · كاف البحرين</title>
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<link rel="manifest" href="/owner.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KAF الملاك">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +22,7 @@
 <header class="bar"><div class="in">
   <svg class="lg" viewBox="310 372 695 270" aria-hidden="true"></svg>
   <div><h1>لوحة صاحب الاستراحة</h1><p id="who">كاف البحرين</p></div>
-  <div class="sp"><a href="/">الموقع</a><button id="out" hidden>خروج</button></div>
+  <div class="sp"><a href="/" id="site">الموقع</a><button id="out" hidden>خروج</button></div>
 </div></header>
 
 <main class="wrap">
@@ -32,6 +38,11 @@
 
   <!-- اللوحة -->
   <section id="dash" hidden>
+    <div class="card ins" id="insC" hidden>
+      <img src="/icons/icon-192.png" alt="" width="56" height="56">
+      <div><b>حمّل اللوحة كتطبيق في جوالك</b><span>أيقونة على الشاشة، تضغطها وتفتح لك جدولك على طول.</span></div>
+      <button class="btn pri sm" id="insB">تحميل</button>
+    </div>
     <div class="card">
       <div class="nmrow"><h2 id="pn"></h2><button class="btn gh sm" id="ren" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>تغيير الاسم</button></div>
       <p class="sub" id="ps" hidden></p>
@@ -84,6 +95,12 @@
   <button class="btn gh sm" id="undo">تراجع</button>
   <button class="btn pri" id="sb">حفظ الجدول</button>
 </div></div>
+
+<dialog id="insd" aria-labelledby="insH"><div class="db">
+  <h3 id="insH">حمّل تطبيق KAF الملاك</h3>
+  <ol class="st" id="insSteps"></ol>
+  <button class="btn gh" id="insX">تم</button>
+</div></dialog>
 
 <dialog id="sd" aria-labelledby="sdh"><div class="db">
   <h3 id="sdh">أرسل لأرقامك</h3>
@@ -318,6 +335,29 @@ $('shImg').onclick=async()=>{
 };
 function download(){const a=document.createElement('a');a.href=imgURL;a.download=imgFile.name;document.body.appendChild(a);a.click();a.remove()}
 $('dlImg').onclick=async()=>{if(dirty()){if(!await save())return;clearTimeout(imgT);await refreshImg()}if(imgFile)download()};
+
+// ===== التطبيق =====
+{
+  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let dp=null;
+  if(sa)$('site').hidden=true;
+  else $('insC').hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!sa)$('insC').hidden=false});
+  addEventListener('appinstalled',()=>{$('insC').hidden=true;if($('insd').open)$('insd').close()});
+  const SH='<svg class="i" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M6 11H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11h-1"/></svg>';
+  const PL='<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  const DOTS='<svg class="i" viewBox="0 0 24 24" style="fill:currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+  $('insB').onclick=async()=>{
+    if(dp){dp.prompt();await dp.userChoice;dp=null;return}
+    $('insSteps').innerHTML=ios
+      ?`<li>افتح هالصفحة في Safari، واضغط زر المشاركة تحت${SH}</li><li>انزل واختار "إضافة إلى الشاشة الرئيسية"${PL}</li><li>اضغط "إضافة"، وبتطلع أيقونة "KAF الملاك" على شاشتك</li><li>افتح التطبيق وسجّل دخول مرة وحدة، وبعدها يفتح على جدولك على طول</li>`
+      :`<li>اضغط على النقاط الثلاث في المتصفح${DOTS}</li><li>اختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"${PL}</li><li>اضغط "تثبيت"، وبتطلع أيقونة "KAF الملاك" على شاشتك</li><li>افتح التطبيق وسجّل دخول مرة وحدة، وبعدها يفتح على جدولك على طول</li>`;
+    $('insd').showModal();
+  };
+  $('insX').onclick=()=>$('insd').close();
+  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
 
 if(tok)load().catch(()=>logout());else logout();
 }

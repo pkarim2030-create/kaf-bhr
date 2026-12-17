@@ -112,3 +112,12 @@ dialog h3{font-size:20px}
 .imgp img{display:block;width:100%;height:auto;min-height:120px}
 details.txt{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 details.txt summary{cursor:pointer;font-weight:700;color:var(--royal);min-height:40px;display:flex;align-items:center}
+
+.card.ins{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:14px 16px;background:linear-gradient(150deg,#16357a,#0a1a3d);color:#fff}
+.card.ins img{border-radius:14px;flex:none}
+.card.ins div{flex:1;display:flex;flex-direction:column;line-height:1.4}
+.card.ins span{font-size:13px;color:#b9c5e3}
+.card.ins .btn{background:#fff;color:#0f2759;box-shadow:none}
+ol.st{margin:0;padding:0 22px 0 0;display:grid;gap:10px}
+ol.st li{line-height:1.6}
+ol.st svg.i{width:20px;height:20px;vertical-align:middle;margin-inline-start:6px;color:var(--royal)}

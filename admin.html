@@ -142,7 +142,7 @@ $('af').addEventListener('submit',async e=>{
   e.preventDefault();$('ae').hidden=true;$('ab').disabled=true;
   const u=$('au').value.trim().toLowerCase(),pw=$('apw').value.trim(),pool=$('ap').value;
   try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'save',username:u,password:pw,pool})});
-    if(pw){const m='أهلاً 👋\nهذي بيانات دخولك لتحديث جدول '+pname(pool)+' على موقع كاف البحرين:\n\nالرابط: '+location.origin+'/owner.html\nاسم المستخدم: '+u+'\nالرقم السري: '+pw+'\n\nتقدر تحدّث جدولك متى ما تبي، ويطلع للزبائن على طول.';
+    if(pw){const m='أهلاً 👋\nهذي بيانات دخولك لتحديث جدول '+pname(pool)+' على موقع كاف البحرين:\n\nالرابط: '+location.origin+'/owner.html\nاسم المستخدم: '+u+'\nالرقم السري: '+pw+'\n\nافتح الرابط من جوالك واضغط "تحميل" عشان ينزل عندك تطبيق "KAF الملاك"، تفتحه بضغطة وحدة. تقدر تحدّث جدولك متى ما تبي، ويطلع للزبائن على طول.';
       $('cm').textContent=m;$('cw').href='https://wa.me/?text='+encodeURIComponent(m);$('cd').showModal()}
     mode(null);await load();
   }catch(err){$('ae').textContent=err.message;$('ae').hidden=false}
