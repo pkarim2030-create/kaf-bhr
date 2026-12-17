@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2759">
+<meta name="robots" content="noindex">
+<title>الأدمن · كاف البحرين</title>
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header class="bar"><div class="in">
+  <svg class="lg" viewBox="310 372 695 270" aria-hidden="true"></svg>
+  <div><h1>لوحة الأدمن</h1><p>حسابات أصحاب الاستراحات</p></div>
+  <div class="sp"><a href="/">الموقع</a><button id="out" hidden>خروج</button></div>
+</div></header>
+
+<main class="wrap">
+  <form class="card login" id="lf" hidden>
+    <h2>دخول الأدمن</h2>
+    <p class="sub">الرقم السري هو ADMIN_PASSWORD اللي حطيته في إعدادات Netlify.</p>
+    <label class="f">الرقم السري<input class="inp" id="lp" type="password" dir="ltr" autocomplete="current-password" required></label>
+    <div class="err" id="le" hidden></div>
+    <button class="btn pri full" id="lb">دخول</button>
+  </form>
+
+  <section id="dash" hidden style="display:flex;flex-direction:column;gap:18px">
+    <form class="card" id="af">
+      <h2 id="afh">حساب جديد لصاحب استراحة</h2>
+      <p class="sub">كل حساب مربوط باستراحة وحدة، وصاحبه ما يقدر يعدّل غير جدولها.</p>
+      <div class="grid2" style="margin-top:6px">
+        <label class="f">الاستراحة<select class="inp" id="ap" required></select></label>
+        <label class="f">اسم المستخدم<input class="inp" id="au" dir="ltr" placeholder="مثلاً rest8" autocapitalize="none" spellcheck="false" required></label>
+        <label class="f"><span id="apwl">الرقم السري</span><span class="row" style="flex-wrap:nowrap"><input class="inp mono" id="apw" dir="ltr" autocomplete="new-password"><button type="button" class="btn gh sm" id="gen">توليد</button></span></label>
+      </div>
+      <div class="err" id="ae" hidden></div>
+      <div class="acts"><button class="btn pri" id="ab">إنشاء الحساب</button><button type="button" class="btn gh" id="ac" hidden>إلغاء التعديل</button></div>
+    </form>
+
+    <div class="card">
+      <h2>الحسابات</h2>
+      <div class="tw"><table class="t"><thead><tr><th>الاستراحة</th><th>اسم المستخدم</th><th>آخر تحديث للجدول</th><th>الأرقام</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="empty" id="none" hidden>ما في حسابات للحين. سوّ أول حساب من فوق.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="cd" aria-labelledby="cdh"><div class="db">
+  <h3 id="cdh">الحساب جاهز</h3>
+  <p style="margin:0;color:var(--mut);font-size:14px">انسخ هالرسالة وارسلها لصاحب الاستراحة. الرقم السري ما بيطلع مرة ثانية، فإذا ضاع سوّ له رقم جديد.</p>
+  <pre class="msgp" id="cm"></pre>
+  <div class="acts"><button class="btn pri" id="cc">نسخ الرسالة</button><a class="btn wa" id="cw" target="_blank" rel="noopener">أرسلها واتساب</a><button class="btn gh" id="cx">تم</button></div>
+</div></dialog>
+
+<script src="/pools.js"></script>
+<script>
+{
+document.querySelector('.lg').innerHTML='<g class="g"><polygon points="327,620 506,620 520,636 327,636"/><polygon points="468,390 498,390 405,497 388,486"/><polygon points="401,494 406,492 523,636 516,636"/><polygon points="656,380 781,636 771,636 652,388"/><polygon points="538,620 764,620 772,636 532,636"/><polygon points="968,390 996,390 937,455 910,455"/><polygon points="937,470 953,470 953,554 877,554 877,636 800,636 800,620 861,620 861,538 937,538"/><polygon points="630,549 640,527 650,549"/></g><g class="n"><polygon points="318,381 462,381 377,483 487,611 318,611"/><path fill-rule="evenodd" d="M529,611 L640,381 L750,611Z M618,558 L640,508 L662,558Z"/><polygon points="792,381 962,381 892,462 929,462 929,529 852,529 852,611 792,611"/></g>';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=window.KAF_POOLS;
+const pname=id=>(P.find(p=>p.id===id)||{n:id}).n;
+let tok='';try{tok=sessionStorage.getItem('kafAdmin')||''}catch(_){}
+let edit=null;
+
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})}});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='/api/login'){logout();throw new Error(d.error||'سجّل دخول من جديد')}
+  if(!r.ok)throw new Error(d.error||'صار خطأ، جرّب مرة ثانية');
+  return d;
+}
+function logout(){tok='';try{sessionStorage.removeItem('kafAdmin')}catch(_){}$('dash').hidden=true;$('out').hidden=true;$('lf').hidden=false}
+$('out').onclick=logout;
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('le').hidden=true;$('lb').disabled=true;
+  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:'admin',password:$('lp').value})});
+    tok=d.token;try{sessionStorage.setItem('kafAdmin',tok)}catch(_){}$('lp').value='';await load();
+  }catch(err){$('le').textContent=err.message;$('le').hidden=false}
+  $('lb').disabled=false;
+});
+
+$('ap').innerHTML='<option value="">اختر…</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');
+$('ap').onchange=()=>{if(!edit&&!$('au').value){const n=(pname($('ap').value).match(/\d+/)||[''])[0];$('au').value=($('ap').value[0]==='c'?'camp':'rest')+n}};
+const gen=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';const r=crypto.getRandomValues(new Uint32Array(8));return [...r].map(x=>c[x%c.length]).join('')};
+$('gen').onclick=()=>{$('apw').value=gen()};
+
+let accts=[];
+async function load(){
+  const d=await api('/api/admin');accts=d.accounts.sort((x,y)=>pname(x.pool).localeCompare(pname(y.pool),'ar',{numeric:true}));
+  $('lf').hidden=true;$('dash').hidden=false;$('out').hidden=false;
+  const f=iso=>iso?new Date(iso).toLocaleString('ar-BH',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+  $('tb').innerHTML=accts.map(a=>`<tr><td><b>${esc(pname(a.pool))}</b></td><td class="mono">${esc(a.username)}</td><td>${esc(f(d.updated[a.pool]))}</td><td>${a.phones}</td><td class="a"><button class="btn gh sm" data-e="${esc(a.username)}">تعديل</button> <button class="btn dg sm" data-x="${esc(a.username)}">حذف</button></td></tr>`).join('');
+  $('none').hidden=!!accts.length;
+  if(!edit&&!$('apw').value)$('apw').value=gen();
+}
+function mode(a){
+  edit=a;$('afh').textContent=a?'تعديل حساب '+a.username:'حساب جديد لصاحب استراحة';
+  $('au').value=a?a.username:'';$('au').readOnly=!!a;$('ap').value=a?a.pool:'';
+  $('apw').value=a?'':gen();$('apwl').textContent=a?'رقم سري جديد (خلّه فاضي إذا ما تبي تغيّره)':'الرقم السري';
+  $('ab').textContent=a?'حفظ التعديل':'إنشاء الحساب';$('ac').hidden=!a;$('ae').hidden=true;
+}
+$('ac').onclick=()=>mode(null);
+$('tb').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-e]'),x=e.target.closest('[data-x]');
+  if(ed){mode(accts.find(a=>a.username===ed.dataset.e));$('af').scrollIntoView({behavior:'smooth'})}
+  if(x&&confirm('تحذف حساب '+x.dataset.x+'؟ صاحبه ما بيقدر يدخل بعدها (الجدول نفسه يبقى على الموقع).')){
+    try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'delete',username:x.dataset.x})});await load()}catch(err){alert(err.message)}}
+});
+$('af').addEventListener('submit',async e=>{
+  e.preventDefault();$('ae').hidden=true;$('ab').disabled=true;
+  const u=$('au').value.trim().toLowerCase(),pw=$('apw').value.trim(),pool=$('ap').value;
+  try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'save',username:u,password:pw,pool})});
+    if(pw){const m='أهلاً 👋\nهذي بيانات دخولك لتحديث جدول '+pname(pool)+' على موقع كاف البحرين:\n\nالرابط: '+location.origin+'/owner.html\nاسم المستخدم: '+u+'\nالرقم السري: '+pw+'\n\nتقدر تحدّث جدولك متى ما تبي، ويطلع للزبائن على طول.';
+      $('cm').textContent=m;$('cw').href='https://wa.me/?text='+encodeURIComponent(m);$('cd').showModal()}
+    mode(null);await load();
+  }catch(err){$('ae').textContent=err.message;$('ae').hidden=false}
+  $('ab').disabled=false;
+});
+$('cc').onclick=async()=>{try{await navigator.clipboard.writeText($('cm').textContent);$('cc').textContent='انتسخ ✓'}catch(_){}};
+$('cx').onclick=()=>{$('cd').close();$('cc').textContent='نسخ الرسالة'};
+if(tok)load().catch(()=>logout());else logout();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2759">
+<meta name="robots" content="noindex">
+<title>لوحة صاحب الاستراحة · كاف البحرين</title>
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header class="bar"><div class="in">
+  <svg class="lg" viewBox="310 372 695 270" aria-hidden="true"></svg>
+  <div><h1>لوحة صاحب الاستراحة</h1><p id="who">كاف البحرين</p></div>
+  <div class="sp"><a href="/">الموقع</a><button id="out" hidden>خروج</button></div>
+</div></header>
+
+<main class="wrap">
+  <!-- الدخول -->
+  <form class="card login" id="lf" hidden>
+    <h2>تسجيل الدخول</h2>
+    <p class="sub">ادخل باسم المستخدم والرقم السري اللي وصلك من كاف البحرين.</p>
+    <label class="f">اسم المستخدم<input class="inp" id="lu" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="f">الرقم السري<input class="inp" id="lp" type="password" dir="ltr" autocomplete="current-password" required></label>
+    <div class="err" id="le" hidden></div>
+    <button class="btn pri full" id="lb">دخول</button>
+  </form>
+
+  <!-- اللوحة -->
+  <section id="dash" hidden>
+    <div class="card">
+      <h2 id="pn"></h2>
+      <p class="sub" id="pu"></p>
+      <div class="brush" id="brush"></div>
+      <div class="tip" id="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span>اختر الحالة من فوق، بعدين اضغط على الأيام اللي تبي تغيّرها. لما تخلص اضغط <b>حفظ</b> تحت.</span></div>
+      <h3 id="mt" style="font-size:18px;margin:18px 0 10px"></h3>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/></svg>أرسل الجدول</h2>
+      <p class="sub">الجدول ينكتب لحاله من اللي حفظته، وترسله لأرقامك على الواتساب.</p>
+      <pre class="msgp" id="prev"></pre>
+      <div class="acts">
+        <button class="btn wa" id="sendAll"></button>
+        <button class="btn gh" id="share"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M6 11H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11h-1"/></svg>مشاركة لقائمة بث أو قروب</button>
+        <button class="btn gh" id="copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>نسخ النص</button>
+      </div>
+      <h3 style="font-size:17px;margin:22px 0 0">الأرقام اللي ترسل لها</h3>
+      <ul class="ph" id="phl"></ul>
+      <form class="add" id="pf">
+        <input class="inp" id="pnm" placeholder="الاسم (اختياري)" maxlength="40">
+        <input class="inp" id="pnum" placeholder="الرقم، مثلاً 33311820" inputmode="tel" dir="ltr" required>
+        <button class="btn pri">إضافة رقم</button>
+      </form>
+      <div class="err" id="pe" hidden></div>
+      <div class="tip" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span><b>توصل لكل أرقامك برسالة وحدة:</b> سوّ في الواتساب "قائمة بث" (Broadcast) فيها أرقامك مرة وحدة بس. بعدين كل ما تحدّث الجدول اضغط <b>مشاركة لقائمة بث أو قروب</b> واختر القائمة.</span></div>
+    </div>
+  </section>
+</main>
+
+<div class="save" id="sv" hidden><div class="in">
+  <span class="msg" id="svm"></span>
+  <button class="btn gh sm" id="undo">تراجع</button>
+  <button class="btn pri" id="sb">حفظ الجدول</button>
+</div></div>
+
+<dialog id="sd" aria-labelledby="sdh"><div class="db">
+  <h3 id="sdh">أرسل لأرقامك</h3>
+  <p class="sub" style="margin:0;color:var(--mut);font-size:14px">اضغط "أرسل" جنب كل رقم. بيفتح لك الواتساب والجدول مكتوب، وانت بس تضغط إرسال وترجع هنا للرقم اللي بعده.</p>
+  <ul class="ph" id="sdl"></ul>
+  <button class="btn gh" id="sdc">تم</button>
+</div></dialog>
+
+<script src="/pools.js"></script>
+<script>
+{
+const LOGO='<g class="g"><polygon points="327,620 506,620 520,636 327,636"/><polygon points="468,390 498,390 405,497 388,486"/><polygon points="401,494 406,492 523,636 516,636"/><polygon points="656,380 781,636 771,636 652,388"/><polygon points="538,620 764,620 772,636 532,636"/><polygon points="968,390 996,390 937,455 910,455"/><polygon points="937,470 953,470 953,554 877,554 877,636 800,636 800,620 861,620 861,538 937,538"/><polygon points="630,549 640,527 650,549"/></g><g class="n"><polygon points="318,381 462,381 377,483 487,611 318,611"/><path fill-rule="evenodd" d="M529,611 L640,381 L750,611Z M618,558 L640,508 L662,558Z"/><polygon points="792,381 962,381 892,462 929,462 929,529 852,529 852,611 792,611"/></g>';
+document.querySelector('.lg').innerHTML=LOGO;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const {y:Y,m:M,first:FIRST}=window.KAF_MONTH;
+const MK=Y+'-'+String(M).padStart(2,'0');
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAYS=new Date(Y,M,0).getDate();
+const now=new Date();
+const START=(now.getFullYear()===Y&&now.getMonth()+1===M)?Math.max(FIRST,now.getDate()):(new Date(Y,M-1,1)>now?1:DAYS+1);
+const ICON={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+let tok='';try{tok=localStorage.getItem('kafOwner')||''}catch(_){}
+let pool=null,a={},orig={},brush='X',phones=[],upd=null;
+
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})}});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='/api/login'){logout();throw new Error(d.error||'سجّل دخول من جديد')}
+  if(!r.ok)throw new Error(d.error||'صار خطأ، جرّب مرة ثانية');
+  return d;
+}
+function logout(){tok='';try{localStorage.removeItem('kafOwner')}catch(_){}$('dash').hidden=true;$('sv').hidden=true;$('out').hidden=true;$('lf').hidden=false;$('who').textContent='كاف البحرين'}
+$('out').onclick=()=>{if(dirty()&&!confirm('عندك تغييرات ما انحفظت. تبي تطلع؟'))return;logout()};
+
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('le').hidden=true;$('lb').disabled=true;
+  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
+    if(d.role!=='owner')throw new Error('هذي الصفحة لأصحاب الاستراحات. الأدمن يدخل من صفحة الأدمن.');
+    tok=d.token;try{localStorage.setItem('kafOwner',tok)}catch(_){}$('lp').value='';await load();
+  }catch(err){$('le').textContent=err.message;$('le').hidden=false}
+  $('lb').disabled=false;
+});
+
+async function load(){
+  const d=await api('/api/my');
+  pool=window.KAF_POOLS.find(p=>p.id===d.pool)||{id:d.pool,n:'استراحة',a:{}};
+  a=d.sched?Object.assign({},(d.sched.months||{})[MK]||{}):Object.assign({},pool.a||{});
+  orig=Object.assign({},a);phones=d.phones||[];upd=d.sched?.u||null;
+  brush='X';
+  $('lf').hidden=true;$('dash').hidden=false;$('out').hidden=false;$('sv').hidden=false;
+  $('who').textContent=d.username;
+  $('pn').textContent=pool.n;
+  $('mt').textContent=MN[M-1]+' '+Y;
+  drawBrush();draw();drawPhones();bar();
+}
+
+const OPTS=()=>pool.one?[['B','متوفر','ok'],['X','محجوز','x']]:[['B','متوفر الفترتين','ok'],['S','صباح بس','sun'],['M','مساء بس','moon'],['X','محجوز','x']];
+const LBL=s=>pool.one?(s==='X'?'محجوز':'متوفر'):({B:'الفترتين',S:'صباح',M:'مساء',X:'محجوز'})[s];
+function drawBrush(){
+  $('brush').className='brush'+(pool.one?' two':'');
+  $('brush').innerHTML=OPTS().map(([k,t,i])=>`<button class="s-${k}" data-b="${k}" aria-pressed="${brush===k}">${ic(i)}${t}</button>`).join('');
+}
+$('brush').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;brush=b.dataset.b;drawBrush()});
+const st=d=>{const v=a[d];return pool.one?(v==='X'?'X':'B'):(v||'B')};
+function draw(){
+  const s0=new Date(Y,M-1,1).getDay();
+  let h=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>`<div class="dow">${x}</div>`).join('')+'<div></div>'.repeat(s0);
+  for(let d=1;d<=DAYS;d++){
+    const off=d<START,s=st(d),ch=(orig[d]||'B')!==(a[d]||'B');
+    h+=off?`<button class="day" disabled><b>${d}</b></button>`
+      :`<button class="day s-${s}${ch?' ch':''}${now.getDate()===d&&now.getMonth()+1===M?' td':''}" data-d="${d}" aria-label="${DW[new Date(Y,M-1,d).getDay()]} ${d}: ${LBL(s)}"><b>${d}</b><small>${LBL(s)}</small></button>`;
+  }
+  $('grid').innerHTML=h;
+  $('pu').textContent=upd?'آخر تحديث للجدول: '+fmt(upd):'ما انحفظ جدول للحين. الجدول اللي تشوفه هو الموجود على الموقع حالياً.';
+  $('prev').textContent=msg();
+}
+const fmt=iso=>{const t=new Date(iso);return DW[t.getDay()]+' '+t.getDate()+' '+MN[t.getMonth()]+'، '+t.toLocaleTimeString('ar-BH',{hour:'numeric',minute:'2-digit'})};
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
+  if(brush==='B')delete a[d];else a[d]=brush;
+  draw();bar();
+});
+const dirty=()=>{const k=new Set([...Object.keys(a),...Object.keys(orig)]);for(const x of k)if((a[x]||'B')!==(orig[x]||'B'))return true;return false};
+function bar(){
+  const dt=dirty();
+  $('svm').textContent=dt?'عندك تغييرات ما انحفظت':'كل شي محفوظ، والموقع محدّث';
+  $('svm').classList.toggle('dirty',dt);$('sb').disabled=!dt;$('undo').hidden=!dt;
+}
+$('undo').onclick=()=>{a=Object.assign({},orig);draw();bar()};
+async function save(){
+  $('sb').disabled=true;$('svm').textContent='جاري الحفظ...';
+  const clean={};for(const [k,v] of Object.entries(a))if(v!=='B'&&+k>=1)clean[k]=v;
+  try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({months:{[MK]:clean}})});
+    a=Object.assign({},d.sched.months[MK]||{});orig=Object.assign({},a);upd=d.sched.u;draw();bar();return true;
+  }catch(err){$('svm').textContent=err.message;$('svm').classList.add('dirty');$('sb').disabled=false;return false}
+}
+$('sb').onclick=save;
+addEventListener('beforeunload',e=>{if(pool&&!$('dash').hidden&&dirty()){e.preventDefault();e.returnValue=''}});
+
+function msg(){
+  const av=[],bk=[];
+  for(let d=START;d<=DAYS;d++){const s=st(d),dn=DW[new Date(Y,M-1,d).getDay()]+' '+d+'/'+M;
+    if(s==='X')bk.push(d);else av.push('• '+dn+(pool.one?'':': '+({B:'صباح ومساء',S:'صباح',M:'مساء'})[s]));}
+  let t='📅 جدول '+pool.n+' – '+MN[M-1]+' '+Y+'\n';
+  t+='\n✅ الأيام المتوفرة:\n'+(av.length?av.join('\n'):'كل الأيام محجوزة');
+  if(bk.length)t+='\n\n⛔ محجوز: '+bk.join('، ');
+  t+='\n\nللحجز والتفاصيل:\n'+location.origin+'/';
+  return t;
+}
+const wnum=n=>n.length===8?'973'+n:n;
+const wa=n=>'https://wa.me/'+wnum(n)+'?text='+encodeURIComponent(msg());
+
+function drawPhones(){
+  $('phl').innerHTML=phones.length?phones.map((p,i)=>`<li><span class="nm"><b>${esc(p.name||'رقم '+(i+1))}</b><small>+${esc(wnum(p.num))}</small></span><button class="btn dg sm" data-del="${i}" aria-label="حذف ${esc(p.name||p.num)}">${ic('trash')}</button></li>`).join(''):'<li class="empty" style="background:none">ما أضفت أرقام للحين. أضف الأرقام اللي ترسل لها الجدول.</li>';
+  $('sendAll').innerHTML=ic('chat')+'أرسل للأرقام ('+phones.length+')';
+  $('sendAll').disabled=!phones.length;
+}
+async function savePhones(next){
+  $('pe').hidden=true;
+  try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({phones:next})});phones=d.phones;drawPhones();return true}
+  catch(err){$('pe').textContent=err.message;$('pe').hidden=false;return false}
+}
+$('pf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const num=$('pnum').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'');
+  if(num.length<8){$('pe').textContent='الرقم لازم 8 أرقام على الأقل';$('pe').hidden=false;return}
+  if(await savePhones([...phones,{name:$('pnm').value.trim(),num}])){$('pnum').value='';$('pnm').value=''}
+});
+$('phl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const p=phones[+b.dataset.del];
+  if(confirm('تحذف '+(p.name||p.num)+'؟'))savePhones(phones.filter((_,i)=>i!==+b.dataset.del))});
+
+async function ready(){if(dirty()){if(!confirm('عندك تغييرات ما انحفظت. نحفظها أول عشان يوصل الجدول الجديد؟'))return false;return await save()}return true}
+$('sendAll').onclick=async()=>{
+  if(!await ready())return;
+  $('sdl').innerHTML=phones.map((p,i)=>`<li><span class="nm"><b>${esc(p.name||'رقم '+(i+1))}</b><small>+${esc(wnum(p.num))}</small></span><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(wa(p.num))}" data-s="${i}">${ic('chat')}أرسل</a></li>`).join('');
+  $('sd').showModal();
+};
+$('sdl').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;
+  setTimeout(()=>{b.outerHTML=`<span class="sent">${ic('ok')}انفتح</span>`},300)});
+$('sdc').onclick=()=>$('sd').close();
+$('share').onclick=async()=>{
+  if(!await ready())return;const t=msg();
+  if(navigator.share){try{await navigator.share({text:t});return}catch(err){if(err.name==='AbortError')return}}
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('copy').lastChild.textContent='انتسخ ✓';setTimeout(()=>$('copy').lastChild.textContent='نسخ النص',1800)}catch(_){prompt('انسخ النص:',msg())}};
+
+if(tok)load().catch(()=>logout());else logout();
+}
+</script>
+</body>
+</html>

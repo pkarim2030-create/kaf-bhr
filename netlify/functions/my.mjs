@@ -1,0 +1,42 @@
+// صاحب الاستراحة: يقرأ ويعدّل جدول استراحته هو بس، وأرقامه
+import { store, json, fail, verify, cleanMonths, cleanPhones, body } from "../lib/core.mjs";
+
+export default async (req) => {
+  const tok = verify(req);
+  if (!tok || tok.role !== "owner") return fail("لازم تسجل دخول", 401);
+  const st = store();
+  const acct = await st.get("acct/" + tok.u, { type: "json" });
+  // إذا الأدمن حذف الحساب أو غيّر الرقم السري أو الاستراحة، الدخول القديم يبطل
+  if (!acct || acct.pool !== tok.pool || (acct.tv || 0) !== tok.tv) return fail("انتهى الدخول، سجّل من جديد", 401);
+  const key = "sched/" + acct.pool; // الاستراحة تيي من الحساب نفسه، مو من الطلب
+
+  if (req.method === "GET") {
+    const s = (await st.get(key, { type: "json" })) || null;
+    return json({ username: tok.u, pool: acct.pool, sched: s, phones: acct.phones || [] });
+  }
+
+  if (req.method === "PUT") {
+    const b = await body(req);
+    if (!b) return fail("طلب غير صحيح");
+    const res = {};
+    if (b.months !== undefined) {
+      const m = cleanMonths(b.months);
+      if (!m) return fail("الجدول فيه خطأ");
+      const cur = (await st.get(key, { type: "json" })) || { months: {} };
+      const next = { months: { ...cur.months, ...m }, u: new Date().toISOString(), by: tok.u };
+      await st.setJSON(key, next);
+      res.sched = next;
+    }
+    if (b.phones !== undefined) {
+      const p = cleanPhones(b.phones);
+      if (!p) return fail("في رقم غير صحيح");
+      await st.setJSON("acct/" + tok.u, { ...acct, phones: p });
+      res.phones = p;
+    }
+    return json({ ok: true, ...res });
+  }
+
+  return fail("method", 405);
+};
+
+export const config = { path: "/api/my" };
