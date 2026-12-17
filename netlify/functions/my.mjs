@@ -12,7 +12,7 @@ export default async (req) => {
 
   if (req.method === "GET") {
     const s = (await st.get(key, { type: "json" })) || null;
-    return json({ username: tok.u, pool: acct.pool, sched: s, phones: acct.phones || [] });
+    return json({ username: tok.u, pool: acct.pool, sched: s, phones: acct.phones || [], label: acct.label || "" });
   }
 
   if (req.method === "PUT") {
@@ -27,12 +27,21 @@ export default async (req) => {
       await st.setJSON(key, next);
       res.sched = next;
     }
+    // اسم خاص يختاره صاحب الاستراحة: يطلع بس في صورة الجدول اللي يرسلها، مو في الموقع
+    const acctNext = { ...acct };
+    if (b.label !== undefined) {
+      const l = String(b.label ?? "").replace(/\s+/g, " ").trim();
+      if (l.length > 40) return fail("الاسم طويل، خله 40 حرف أو أقل");
+      acctNext.label = l;
+      res.label = l;
+    }
     if (b.phones !== undefined) {
       const p = cleanPhones(b.phones);
       if (!p) return fail("في رقم غير صحيح");
-      await st.setJSON("acct/" + tok.u, { ...acct, phones: p });
+      acctNext.phones = p;
       res.phones = p;
     }
+    if (b.label !== undefined || b.phones !== undefined) await st.setJSON("acct/" + tok.u, acctNext);
     return json({ ok: true, ...res });
   }
 

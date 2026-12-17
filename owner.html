@@ -33,7 +33,13 @@
   <!-- اللوحة -->
   <section id="dash" hidden>
     <div class="card">
-      <h2 id="pn"></h2>
+      <div class="nmrow"><h2 id="pn"></h2><button class="btn gh sm" id="ren" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>تغيير الاسم</button></div>
+      <p class="sub" id="ps" hidden></p>
+      <form class="rn" id="rf" hidden>
+        <label class="f">اسم استراحتك في الصورة اللي ترسلها<input class="inp" id="rn" maxlength="40" placeholder="مثلاً استراحة الراية"></label>
+        <div class="row" style="margin-top:10px"><button class="btn pri sm">حفظ الاسم</button><button type="button" class="btn gh sm" id="rc">إلغاء</button></div>
+        <p class="note">هذا الاسم يطلع بس في الجدول اللي ترسله لزبائنك. الموقع ما يتغير فيه شي. خله فاضي إذا تبي ترجع للاسم الأصلي.</p>
+      </form>
       <p class="sub" id="pu"></p>
       <div class="brush" id="brush"></div>
       <div class="tip" id="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span>اختر الحالة من فوق، بعدين اضغط على الأيام اللي تبي تغيّرها. لما تخلص اضغط <b>حفظ</b> تحت.</span></div>
@@ -43,7 +49,16 @@
 
     <div class="card" style="margin-top:18px">
       <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/></svg>أرسل الجدول</h2>
-      <p class="sub">الجدول ينكتب لحاله من اللي حفظته، وترسله لأرقامك على الواتساب.</p>
+      <p class="sub">الجدول يطلع صورة جاهزة من اللي حفظته، وترسلها لزبائنك على الواتساب.</p>
+      <div class="imgp"><img id="pimg" alt="صورة جدول استراحتك"></div>
+      <div class="acts">
+        <button class="btn wa" id="shImg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>أرسل الصورة</button>
+        <button class="btn gh" id="dlImg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>تحميل الصورة</button>
+      </div>
+      <div class="okm" id="shm" hidden></div>
+      <div class="tip" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span>لما تضغط <b>أرسل الصورة</b> اختر <b>واتساب</b>، وبعدها تقدر تختار أكثر من شخص مرة وحدة، أو قائمة البث اللي فيها كل أرقامك.</span></div>
+      <details class="txt">
+      <summary>أو أرسل الجدول كنص لأرقامك</summary>
       <pre class="msgp" id="prev"></pre>
       <div class="acts">
         <button class="btn wa" id="sendAll"></button>
@@ -58,7 +73,8 @@
         <button class="btn pri">إضافة رقم</button>
       </form>
       <div class="err" id="pe" hidden></div>
-      <div class="tip" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span><b>توصل لكل أرقامك برسالة وحدة:</b> سوّ في الواتساب "قائمة بث" (Broadcast) فيها أرقامك مرة وحدة بس. بعدين كل ما تحدّث الجدول اضغط <b>مشاركة لقائمة بث أو قروب</b> واختر القائمة.</span></div>
+      </details>
+      <div class="tip" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span><b>توصل لكل أرقامك برسالة وحدة:</b> سوّ في الواتساب "قائمة بث" (Broadcast) فيها أرقامك مرة وحدة بس. بعدين كل ما تحدّث الجدول اضغط <b>أرسل الصورة</b> واختر القائمة.</span></div>
     </div>
   </section>
 </main>
@@ -94,7 +110,7 @@ const ICON={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
 let tok='';try{tok=localStorage.getItem('kafOwner')||''}catch(_){}
-let pool=null,a={},orig={},brush='X',phones=[],upd=null;
+let pool=null,a={},orig={},brush='X',phones=[],upd=null,label='',imgFile=null,imgURL='';
 
 async function api(path,opt={}){
   const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})}});
@@ -119,11 +135,11 @@ async function load(){
   const d=await api('/api/my');
   pool=window.KAF_POOLS.find(p=>p.id===d.pool)||{id:d.pool,n:'استراحة',a:{}};
   a=d.sched?Object.assign({},(d.sched.months||{})[MK]||{}):Object.assign({},pool.a||{});
-  orig=Object.assign({},a);phones=d.phones||[];upd=d.sched?.u||null;
+  orig=Object.assign({},a);phones=d.phones||[];upd=d.sched?.u||null;label=d.label||'';
   brush='X';
   $('lf').hidden=true;$('dash').hidden=false;$('out').hidden=false;$('sv').hidden=false;
   $('who').textContent=d.username;
-  $('pn').textContent=pool.n;
+  names();
   $('mt').textContent=MN[M-1]+' '+Y;
   drawBrush();draw();drawPhones();bar();
 }
@@ -147,6 +163,7 @@ function draw(){
   $('grid').innerHTML=h;
   $('pu').textContent=upd?'آخر تحديث للجدول: '+fmt(upd):'ما انحفظ جدول للحين. الجدول اللي تشوفه هو الموجود على الموقع حالياً.';
   $('prev').textContent=msg();
+  queueImg();
 }
 const fmt=iso=>{const t=new Date(iso);return DW[t.getDay()]+' '+t.getDate()+' '+MN[t.getMonth()]+'، '+t.toLocaleTimeString('ar-BH',{hour:'numeric',minute:'2-digit'})};
 $('grid').addEventListener('click',e=>{
@@ -175,7 +192,7 @@ function msg(){
   const av=[],bk=[];
   for(let d=START;d<=DAYS;d++){const s=st(d),dn=DW[new Date(Y,M-1,d).getDay()]+' '+d+'/'+M;
     if(s==='X')bk.push(d);else av.push('• '+dn+(pool.one?'':': '+({B:'صباح ومساء',S:'صباح',M:'مساء'})[s]));}
-  let t='📅 جدول '+pool.n+' – '+MN[M-1]+' '+Y+'\n';
+  let t='📅 جدول '+NAME()+' – '+MN[M-1]+' '+Y+'\n';
   t+='\n✅ الأيام المتوفرة:\n'+(av.length?av.join('\n'):'كل الأيام محجوزة');
   if(bk.length)t+='\n\n⛔ محجوز: '+bk.join('، ');
   t+='\n\nللحجز والتفاصيل:\n'+location.origin+'/';
@@ -218,6 +235,89 @@ $('share').onclick=async()=>{
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('copy').lastChild.textContent='انتسخ ✓';setTimeout(()=>$('copy').lastChild.textContent='نسخ النص',1800)}catch(_){prompt('انسخ النص:',msg())}};
+
+
+// ===== الاسم الخاص =====
+const NAME=()=>label||pool.n;
+function names(){
+  $('pn').textContent=NAME();
+  $('ps').hidden=!label;$('ps').textContent='اسمها في الموقع: '+pool.n;
+}
+$('ren').onclick=()=>{$('rf').hidden=!$('rf').hidden;if(!$('rf').hidden){$('rn').value=label;$('rn').focus()}};
+$('rc').onclick=()=>{$('rf').hidden=true};
+$('rf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({label:$('rn').value})});
+    label=d.label||'';$('rf').hidden=true;names();draw();
+  }catch(err){alert(err.message)}
+});
+
+// ===== صورة الجدول =====
+const FA='Alexandria,"IBM Plex Sans Arabic",sans-serif',FB='"IBM Plex Sans Arabic",Tahoma,sans-serif';
+const COL={B:['#e3f6ec','#146c43'],S:['#dcf0fc','#0b5f8f'],M:['#0f2759','#ffffff'],X:['#fde8e8','#a3242f']};
+let fontsOk=null;
+const loadFonts=()=>fontsOk||(fontsOk=Promise.all(['800 60px Alexandria','700 40px Alexandria','600 24px "IBM Plex Sans Arabic"','500 24px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f,'أبجد 123'))).catch(()=>{}));
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fitText(c,t,max,size,weight,fam){let s=size;do{c.font=`${weight} ${s}px ${fam}`;s-=2}while(c.measureText(t).width>max&&s>20);}
+async function makeImg(){
+  await loadFonts();
+  const W=1080,P=48,G=12,cw=(W-2*P-6*G)/7,ch=128;
+  const s0=new Date(Y,M-1,1).getDay(),rows=Math.ceil((s0+DAYS)/7);
+  const HEAD=250,gy=HEAD+50+44,H=gy+rows*(ch+G)+150;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='middle';
+  c.fillStyle='#f3f5fa';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(W,0,0,HEAD);g.addColorStop(0,'#16357a');g.addColorStop(1,'#0a1a3d');
+  c.fillStyle=g;c.fillRect(0,0,W,HEAD);
+  c.textAlign='center';c.fillStyle='#fff';fitText(c,NAME(),W-2*P,64,800,FA);c.fillText(NAME(),W/2,100);
+  c.fillStyle='#b9c5e3';c.font=`600 32px ${FB}`;c.fillText('جدول '+MN[M-1]+' '+Y,W/2,172);
+  // أيام الأسبوع
+  const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const X=col=>W-P-(col+1)*cw-col*G;
+  c.font=`600 24px ${FB}`;c.fillStyle='#66708a';
+  DN.forEach((t,i)=>c.fillText(t,X(i)+cw/2,HEAD+50));
+  for(let d=1;d<=DAYS;d++){
+    const k=s0+d-1,col=k%7,row=Math.floor(k/7),x=X(col),y=gy+row*(ch+G);
+    if(d<START){rr(c,x,y,cw,ch,20);c.fillStyle='#e8ecf4';c.fill();c.fillStyle='#b3bccd';c.font=`700 38px ${FA}`;c.fillText(d,x+cw/2,y+ch/2);continue}
+    const st0=st(d),[bg,ink]=COL[st0];
+    rr(c,x,y,cw,ch,20);c.fillStyle=bg;c.fill();
+    c.fillStyle=ink;c.font=`700 42px ${FA}`;c.fillText(d,x+cw/2,y+50);
+    c.font=`600 23px ${FB}`;c.fillText(LBL(st0)==='الفترتين'?'صباح ومساء':LBL(st0),x+cw/2,y+98);
+  }
+  // دليل الألوان
+  const lg=pool.one?[['B','متوفر'],['X','محجوز']]:[['B','صباح ومساء'],['S','صباح بس'],['M','مساء بس'],['X','محجوز']];
+  c.font=`600 26px ${FB}`;
+  const items=lg.map(([k,t])=>({k,t,w:c.measureText(t).width+44}));
+  const tot=items.reduce((a,b)=>a+b.w,0)+(items.length-1)*28;
+  let lx=W/2+tot/2;const ly=gy+rows*(ch+G)+42;
+  c.textAlign='right';
+  for(const it of items){rr(c,lx-28,ly-14,28,28,8);c.fillStyle=COL[it.k][0];c.fill();if(it.k==='B'||it.k==='S'||it.k==='X'){c.strokeStyle=COL[it.k][1];c.lineWidth=2;c.stroke()}
+    c.fillStyle='#0f1c38';c.fillText(it.t,lx-40,ly+1);lx-=it.w+28}
+  c.textAlign='center';c.fillStyle='#66708a';c.font=`500 24px ${FB}`;
+  const u=upd?new Date(upd):new Date();
+  c.fillText('آخر تحديث: '+u.getDate()+' '+MN[u.getMonth()]+' '+u.getFullYear(),W/2,ly+66);
+  return new Promise(r=>cv.toBlob(b=>r(b),'image/png'));
+}
+let imgT=0,imgSeq=0;
+async function refreshImg(){
+  const n=++imgSeq;const b=await makeImg();if(n!==imgSeq||!b)return false;
+  if(imgURL)URL.revokeObjectURL(imgURL);imgURL=URL.createObjectURL(b);
+  imgFile=new File([b],'جدول '+NAME()+'.png',{type:'image/png'});$('pimg').src=imgURL;return true;
+}
+function queueImg(){clearTimeout(imgT);imgT=setTimeout(refreshImg,150)}
+function shm(t){$('shm').textContent=t;$('shm').hidden=!t}
+$('shImg').onclick=async()=>{
+  shm('');
+  if(dirty()){if(!await save())return;clearTimeout(imgT);await refreshImg()}
+  if(!imgFile)return;
+  if(navigator.canShare&&navigator.canShare({files:[imgFile]})){
+    try{await navigator.share({files:[imgFile]});return}
+    catch(err){if(err.name==='AbortError')return;if(err.name==='NotAllowedError'){shm('انحفظ الجدول. اضغط "أرسل الصورة" مرة ثانية.');return}}
+  }
+  download();shm('انحفظت الصورة في جهازك. افتح الواتساب وارسلها من الصور.');
+};
+function download(){const a=document.createElement('a');a.href=imgURL;a.download=imgFile.name;document.body.appendChild(a);a.click();a.remove()}
+$('dlImg').onclick=async()=>{if(dirty()){if(!await save())return;clearTimeout(imgT);await refreshImg()}if(imgFile)download()};
 
 if(tok)load().catch(()=>logout());else logout();
 }
