@@ -202,7 +202,7 @@ function draw(){
 const fmt=iso=>{const t=new Date(iso);return DW[t.getDay()]+' '+t.getDate()+' '+MN[t.getMonth()]+'، '+t.toLocaleTimeString('ar-BH',{hour:'numeric',minute:'2-digit'})};
 
 // ===== نافذة اليوم: الفترات وتفاصيل الحجز =====
-const SRC0=['واتساب','انستغرام','كاف البحرين','اتصال','زبون قديم'];
+const SRC0=[]; // ما في جهات جاهزة: كل جهة يكتبها صاحب الاستراحة تنحفظ وتطلع له زر
 let mySrc=[];
 const SRC=()=>[...SRC0,...mySrc.filter(x=>!SRC0.includes(x))];
 let DD=null;
@@ -216,8 +216,8 @@ function openDay(d){
       ${k==='M'?'<button type="button" class="btn gh sm cp" data-cp="1">نفس حاجز الفترة الصباحية</button>':''}
       <div class="g2"><label class="f">اسم الحاجز<input class="inp" data-f="n" maxlength="60" autocomplete="off"></label>
       <label class="f">رقم الهاتف<input class="inp" data-f="p" inputmode="tel" dir="ltr" maxlength="16" autocomplete="off"></label></div>
-      <label class="f">جهة الحجز</label><div class="chips">${SRC().map(x=>`<span class="chw"><button type="button" data-src="${esc(x)}">${esc(x)}</button>${SRC0.includes(x)?'':`<button type="button" class="chx" data-rm="${esc(x)}" aria-label="شيل ${esc(x)} من الخيارات">×</button>`}</span>`).join('')}</div>
-      <input class="inp" data-f="s" maxlength="40" placeholder="أو اكتب جهة جديدة، وبتنحفظ للمرات الجاية" style="margin-top:8px">
+      <label class="f">جهة الحجز</label><div class="chips"${SRC().length?'':' hidden'}>${SRC().map(x=>`<span class="chw"><button type="button" data-src="${esc(x)}">${esc(x)}</button>${SRC0.includes(x)?'':`<button type="button" class="chx" data-rm="${esc(x)}" aria-label="شيل ${esc(x)} من الخيارات">×</button>`}</span>`).join('')}</div>
+      <input class="inp" data-f="s" maxlength="40" placeholder="اكتب جهة الحجز، مثلاً كاف. وبتنحفظ لك زر للمرات الجاية" style="margin-top:8px">
       <div class="g3"><label class="f">السعر الكلي<span class="cur"><input class="inp" data-f="tot" inputmode="decimal" dir="ltr" maxlength="9" autocomplete="off"><i>د.ب</i></span></label>
       <label class="f">المقدم (العربون)<span class="cur"><input class="inp" data-f="d" inputmode="decimal" dir="ltr" maxlength="9" autocomplete="off"><i>د.ب</i></span></label>
       <div class="f rem"><span>الباقي</span><b data-rem>—</b></div></div>
