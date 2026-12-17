@@ -145,7 +145,7 @@ export function cleanBookings(input) {
       const n = Number(d);
       if (!Number.isInteger(n) || n < 1 || n > days || !per || typeof per !== "object") return null;
       for (const [k, b] of Object.entries(per)) {
-        if (!["S", "M", "A"].includes(k) || !b || typeof b !== "object") return null;
+        if (!["S", "M", "A", "C"].includes(k) || !b || typeof b !== "object") return null; // C: سبب الإغلاق
         const rec = {
           n: str(b.n, 60),
           p: String(b.p ?? "").replace(/[^\d+]/g, "").slice(0, 16),

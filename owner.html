@@ -213,8 +213,8 @@ function openDay(d){
   const t={};for(const k of PERS())t[k]={on:booked(d,k),...(bk[d]?.[k]||{n:'',p:'',s:'',t:'',d:'',tot:''})};
   DD={d,t};
   $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
-  DD.closed=st(d)==='C';
-  $('ddp').innerHTML=(HOL.has(d)?'<p class="holn">هذا اليوم إجازة رسمية، ويطلع بالوردي إذا كان متاح.</p>':'')+`<div class="dayc"><span>حالة اليوم</span><div class="tg"><button type="button" data-cl="0">${ic('ok')}مفتوح</button><button type="button" data-cl="1">${ic('x')}مغلق</button></div></div>`+PERS().map(k=>`<section class="per" data-k="${k}">
+  DD.closed=st(d)==='C';DD.cr=bk[d]?.C?.t||'';
+  $('ddp').innerHTML=(HOL.has(d)?'<p class="holn">هذا اليوم إجازة رسمية، ويطلع بالوردي إذا كان متاح.</p>':'')+`<div class="dayc"><span>حالة اليوم</span><div class="tg"><button type="button" data-cl="0">${ic('ok')}مفتوح</button><button type="button" data-cl="1">${ic('x')}مغلق</button></div></div><div class="clr"><label class="f">سبب الإغلاق<input class="inp" data-cr maxlength="100" placeholder="مثلاً صيانة" autocomplete="off"></label><div class="chips"><button type="button" data-crq="صيانة">صيانة</button></div><p class="note">السبب لك انت بس. الزبون يشوف بس إن اليوم مغلق.</p></div>`+PERS().map(k=>`<section class="per" data-k="${k}">
     <div class="ph2"><b>${PNAME[k]}</b><div class="tg"><button type="button" data-on="0">${ic('ok')}متوفر</button><button type="button" data-on="1">${ic('x')}محجوز</button></div></div>
     <div class="bf">
       ${k==='M'?'<button type="button" class="btn gh sm cp" data-cp="1">نفس حاجز الفترة الصباحية</button>':''}
@@ -230,13 +230,13 @@ function openDay(d){
   for(const k of PERS())fillPer(k);fillClosed();
   if(!$('dd').open)$('dd').showModal();
 }
-openDay.re=()=>{const keep=DD;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k);fillClosed()};
+openDay.re=()=>{const keep=DD;keep.cr=$('ddp').querySelector('[data-cr]')?.value??keep.cr;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k);fillClosed()};
 const FF=['n','p','s','t','d','tot'];
 const num=v=>{const x=parseFloat(String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d.]/g,''));return isNaN(x)?null:x};
 const bd=v=>(Math.round(v*1000)/1000).toString();
 function remOf(b){const t=num(b.tot),d=num(b.d);return t==null?null:t-(d||0)}
 function showRem(sec){const r=remOf({tot:sec.querySelector('[data-f="tot"]').value,d:sec.querySelector('[data-f="d"]').value});const el=sec.querySelector('[data-rem]');el.textContent=r==null?'—':bd(r)+' د.ب';el.classList.toggle('neg',r!=null&&r<0)}
-function fillClosed(){for(const b of $('ddp').querySelectorAll('[data-cl]'))b.setAttribute('aria-pressed',String((b.dataset.cl==='1')===DD.closed));for(const sec of $('ddp').querySelectorAll('.per'))sec.hidden=DD.closed}
+function fillClosed(){const cr=$('ddp').querySelector('.clr');cr.hidden=!DD.closed;cr.querySelector('[data-cr]').value=DD.cr||'';for(const q of cr.querySelectorAll('[data-crq]'))q.setAttribute('aria-pressed',String(q.dataset.crq===(DD.cr||'')));for(const b of $('ddp').querySelectorAll('[data-cl]'))b.setAttribute('aria-pressed',String((b.dataset.cl==='1')===DD.closed));for(const sec of $('ddp').querySelectorAll('.per'))sec.hidden=DD.closed}
 function fillPer(k){
   const sec=$('ddp').querySelector(`[data-k="${k}"]`),v=DD.t[k];
   for(const b of sec.querySelectorAll('[data-on]'))b.setAttribute('aria-pressed',String(b.dataset.on==='1'===v.on));
@@ -248,6 +248,7 @@ function fillPer(k){
 function srcChips(sec){const v=sec.querySelector('[data-f="s"]').value;for(const c of sec.querySelectorAll('[data-src]'))c.setAttribute('aria-pressed',String(c.dataset.src===v))}
 function readPer(k){const sec=$('ddp').querySelector(`[data-k="${k}"]`);for(const f of FF)DD.t[k][f]=sec.querySelector(`[data-f="${f}"]`).value}
 $('ddp').addEventListener('click',e=>{
+  const crq=e.target.closest('[data-crq]');if(crq){DD.cr=DD.cr===crq.dataset.crq?'':crq.dataset.crq;fillClosed();return}
   const cl=e.target.closest('[data-cl]');if(cl){for(const k of PERS())readPer(k);DD.closed=cl.dataset.cl==='1';fillClosed();return}
   const sec=e.target.closest('.per');if(!sec)return;const k=sec.dataset.k;
   const on=e.target.closest('[data-on]'),src=e.target.closest('[data-src]'),cp=e.target.closest('[data-cp]');
@@ -257,14 +258,16 @@ $('ddp').addEventListener('click',e=>{
   if(src){const i=sec.querySelector('[data-f="s"]');i.value=i.value===src.dataset.src?'':src.dataset.src;srcChips(sec)}
   if(cp){readPer('S');readPer('M');for(const f of FF)DD.t.M[f]=DD.t.S[f];fillPer('M')}
 });
-$('ddp').addEventListener('input',e=>{const f=e.target.dataset.f,sec=e.target.closest('.per');if(f==='s')srcChips(sec);if(f==='d'||f==='tot')showRem(sec)});
+$('ddp').addEventListener('input',e=>{if(e.target.hasAttribute('data-cr')){DD.cr=e.target.value;for(const q of $('ddp').querySelectorAll('[data-crq]'))q.setAttribute('aria-pressed',String(q.dataset.crq===DD.cr.trim()));return}
+  const f=e.target.dataset.f,sec=e.target.closest('.per');if(f==='s')srcChips(sec);if(f==='d'||f==='tot')showRem(sec)});
 $('ddok').onclick=()=>{
   const {d,t}=DD;for(const k of PERS())readPer(k);
   let s;if(DD.closed)s='C';else if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
   if(s==='B')delete a[d];else a[d]=s;
   const rec={};for(const k of PERS()){const v=t[k];const r={n:v.n.trim(),p:v.p.trim(),s:v.s.trim(),t:v.t.trim(),d:v.d.trim(),tot:v.tot.trim()};if(v.on&&Object.values(r).some(Boolean))rec[k]=r;
     if(v.on&&r.s&&!SRC().includes(r.s)){mySrc=[...mySrc,r.s].slice(-30);saveSrc()}}
-  if(Object.keys(rec).length&&!DD.closed)bk[d]=rec;else delete bk[d];
+  if(DD.closed){const r=(DD.cr||'').trim();if(r)bk[d]={C:{t:r}};else delete bk[d]}
+  else if(Object.keys(rec).length)bk[d]=rec;else delete bk[d];
   $('dd').close();draw();bar();
 };
 $('ddx').onclick=()=>$('dd').close();
@@ -274,9 +277,11 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b
 // ===== قائمة الحجوزات الجاية =====
 function drawList(){
   const rows=[];
-  for(let d=START;d<=DAYS;d++)for(const k of PERS())if(booked(d,k))rows.push({d,k,b:bk[d]?.[k]});
-  $('bkn').textContent=rows.length?rows.length+(rows.length===1?' حجز':' حجوزات'):'';
+  for(let d=START;d<=DAYS;d++){if(st(d)==='C'){rows.push({d,k:'C',b:bk[d]?.C});continue}for(const k of PERS())if(booked(d,k))rows.push({d,k,b:bk[d]?.[k]})}
+  const nb=rows.filter(r=>r.k!=='C').length;
+  $('bkn').textContent=nb?nb+(nb===1?' حجز':' حجوزات'):'';
   $('bkl').innerHTML=rows.length?rows.map(({d,k,b})=>{
+    if(k==='C')return `<li class="cld"><button class="bd" data-od="${d}"><span class="dt"><b>${d}</b><small>${DW[new Date(Y,M-1,d).getDay()]}</small></span><span class="bi"><b>مغلق</b><small>${b?.t?esc(b.t):'بدون سبب'}</small></span></button></li>`;
     const tel=b?.p?b.p.replace(/[^\d+]/g,''):'',wn=tel.replace(/^\+/,'').replace(/^00/,''),wnum2=wn.length===8?'973'+wn:wn;
     return `<li><button class="bd" data-od="${d}"><span class="dt"><b>${d}</b><small>${DW[new Date(Y,M-1,d).getDay()]}</small></span>
       <span class="bi"><b>${b?.n?esc(b.n):`<span class="mutd">${b?'بدون اسم':'بدون تفاصيل، اضغط عشان تضيف'}</span>`}</b><small>${PNAME[k]}${b?.s?' · '+esc(b.s):''}</small>${b&&(b.tot||b.d)?`<small class="mn">${b.tot?'الكلي '+esc(b.tot):''}${b.d?(b.tot?' · ':'')+'المقدم '+esc(b.d):''}${remOf(b)!=null?' · <b>الباقي '+bd(remOf(b))+' د.ب</b>':' د.ب'}</small>`:''}${b?.t?`<small class="nt">${esc(b.t)}</small>`:''}</span></button>
