@@ -112,6 +112,39 @@ export function cleanMonths(input) {
   return out;
 }
 
+// تفاصيل الحجوزات (خاصة بصاحب الاستراحة): { "2026-12": { "18": { "S": {n,p,s,t}, "M": {...} } } }
+// S الفترة الصباحية، M المسائية، A اليوم كامل (للمخيمات)
+export function cleanBookings(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const keys = Object.keys(input);
+  if (keys.length > 3) return null;
+  const out = {};
+  const str = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  for (const mk of keys) {
+    if (!MONTH_RE.test(mk)) return null;
+    const m = input[mk];
+    if (!m || typeof m !== "object" || Array.isArray(m)) return null;
+    const days = new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0).getDate();
+    out[mk] = {};
+    for (const [d, per] of Object.entries(m)) {
+      const n = Number(d);
+      if (!Number.isInteger(n) || n < 1 || n > days || !per || typeof per !== "object") return null;
+      for (const [k, b] of Object.entries(per)) {
+        if (!["S", "M", "A"].includes(k) || !b || typeof b !== "object") return null;
+        const rec = {
+          n: str(b.n, 60),
+          p: String(b.p ?? "").replace(/[^\d+]/g, "").slice(0, 16),
+          s: str(b.s, 40),
+          t: String(b.t ?? "").trim().slice(0, 300),
+        };
+        if (!rec.n && !rec.p && !rec.s && !rec.t) continue;
+        (out[mk][String(n)] ||= {})[k] = rec;
+      }
+    }
+  }
+  return out;
+}
+
 export function cleanPhones(list) {
   if (!Array.isArray(list) || list.length > 50) return null;
   const out = [];

@@ -52,10 +52,16 @@
         <p class="note">هذا الاسم يطلع بس في الجدول اللي ترسله لزبائنك. الموقع ما يتغير فيه شي. خله فاضي إذا تبي ترجع للاسم الأصلي.</p>
       </form>
       <p class="sub" id="pu"></p>
-      <div class="brush" id="brush"></div>
-      <div class="tip" id="hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span>اختر الحالة من فوق، بعدين اضغط على الأيام اللي تبي تغيّرها. لما تخلص اضغط <b>حفظ</b> تحت.</span></div>
+      <div class="tip" id="hint" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><span>اضغط على أي يوم عشان تحدد الفترة المحجوزة وتكتب تفاصيل الحجز. لما تخلص اضغط <b>حفظ</b> تحت.</span></div>
       <h3 id="mt" style="font-size:18px;margin:18px 0 10px"></h3>
       <div class="grid" id="grid"></div>
+      <div class="lkey" id="key"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>الحجوزات الجاية <span class="cntb" id="bkn"></span></h2>
+      <p class="sub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg> هذي التفاصيل لك انت بس. ما تطلع في الصورة ولا في الموقع.</p>
+      <ul class="bkl" id="bkl"></ul>
     </div>
 
     <div class="card" style="margin-top:18px">
@@ -96,6 +102,13 @@
   <button class="btn pri" id="sb">حفظ الجدول</button>
 </div></div>
 
+<dialog id="dd" class="ddl" aria-labelledby="ddh"><div class="db">
+  <h3 id="ddh"></h3>
+  <div id="ddp"></div>
+  <p class="note" style="margin:0">تفاصيل الحجز خاصة فيك، والزبائن يشوفون بس إن الفترة محجوزة.</p>
+  <div class="acts"><button class="btn pri" id="ddok">تم</button><button class="btn gh" id="ddx">إلغاء</button></div>
+</div></dialog>
+
 <dialog id="insd" aria-labelledby="insH"><div class="db">
   <h3 id="insH">حمّل تطبيق KAF الملاك</h3>
   <ol class="st" id="insSteps"></ol>
@@ -123,11 +136,11 @@ const DW=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 const DAYS=new Date(Y,M,0).getDate();
 const now=new Date();
 const START=(now.getFullYear()===Y&&now.getMonth()+1===M)?Math.max(FIRST,now.getDate()):(new Date(Y,M-1,1)>now?1:DAYS+1);
-const ICON={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'};
+const ICON={phone:'<path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
 let tok='';try{tok=localStorage.getItem('kafOwner')||''}catch(_){}
-let pool=null,a={},orig={},brush='X',phones=[],upd=null,label='',imgFile=null,imgURL='';
+let pool=null,a={},orig={},bk={},origBk='{}',phones=[],upd=null,label='',imgFile=null,imgURL='';
 
 async function api(path,opt={}){
   const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})}});
@@ -153,53 +166,117 @@ async function load(){
   pool=window.KAF_POOLS.find(p=>p.id===d.pool)||{id:d.pool,n:'استراحة',a:{}};
   a=d.sched?Object.assign({},(d.sched.months||{})[MK]||{}):Object.assign({},pool.a||{});
   orig=Object.assign({},a);phones=d.phones||[];upd=d.sched?.u||null;label=d.label||'';
-  brush='X';
+  bk=JSON.parse(JSON.stringify((d.bookings||{})[MK]||{}));origBk=JSON.stringify(bk);
   $('lf').hidden=true;$('dash').hidden=false;$('out').hidden=false;$('sv').hidden=false;
   $('who').textContent=d.username;
   names();
   $('mt').textContent=MN[M-1]+' '+Y;
-  drawBrush();draw();drawPhones();bar();
+  drawKey();draw();drawPhones();bar();
 }
 
-const OPTS=()=>pool.one?[['B','متوفر','ok'],['X','محجوز','x']]:[['B','متوفر الفترتين','ok'],['S','صباح بس','sun'],['M','مساء بس','moon'],['X','محجوز','x']];
 const LBL=s=>pool.one?(s==='X'?'محجوز':'متوفر'):({B:'الفترتين',S:'صباح',M:'مساء',X:'محجوز'})[s];
-function drawBrush(){
-  $('brush').className='brush'+(pool.one?' two':'');
-  $('brush').innerHTML=OPTS().map(([k,t,i])=>`<button class="s-${k}" data-b="${k}" aria-pressed="${brush===k}">${ic(i)}${t}</button>`).join('');
+function drawKey(){
+  const k=pool.one?[['B','متوفر'],['X','محجوز']]:[['B','متوفر الفترتين'],['S','الصباح بس متوفر'],['M','المساء بس متوفر'],['X','محجوز كامل']];
+  $('key').innerHTML=k.map(([c,t])=>`<span><i class="s-${c}"></i>${t}</span>`).join('');
 }
-$('brush').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;brush=b.dataset.b;drawBrush()});
 const st=d=>{const v=a[d];return pool.one?(v==='X'?'X':'B'):(v||'B')};
+// الفترات المحجوزة في يوم: S صباح، M مساء، A اليوم كامل
+const PERS=()=>pool.one?['A']:['S','M'];
+const PNAME={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
+const booked=(d,k)=>{const s=st(d);return k==='A'?s==='X':k==='S'?(s==='X'||s==='M'):(s==='X'||s==='S')};
+const hasBk=d=>bk[d]&&Object.keys(bk[d]).length>0;
 function draw(){
   const s0=new Date(Y,M-1,1).getDay();
   let h=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>`<div class="dow">${x}</div>`).join('')+'<div></div>'.repeat(s0);
   for(let d=1;d<=DAYS;d++){
     const off=d<START,s=st(d),ch=(orig[d]||'B')!==(a[d]||'B');
     h+=off?`<button class="day" disabled><b>${d}</b></button>`
-      :`<button class="day s-${s}${ch?' ch':''}${now.getDate()===d&&now.getMonth()+1===M?' td':''}" data-d="${d}" aria-label="${DW[new Date(Y,M-1,d).getDay()]} ${d}: ${LBL(s)}"><b>${d}</b><small>${LBL(s)}</small></button>`;
+      :`<button class="day s-${s}${ch?' ch':''}${now.getDate()===d&&now.getMonth()+1===M?' td':''}" data-d="${d}" aria-label="${DW[new Date(Y,M-1,d).getDay()]} ${d}: ${LBL(s)}${hasBk(d)?'، فيه تفاصيل حجز':''}">${hasBk(d)?'<span class="bdot" aria-hidden="true"></span>':''}<b>${d}</b><small>${LBL(s)}</small></button>`;
   }
   $('grid').innerHTML=h;
   $('pu').textContent=upd?'آخر تحديث للجدول: '+fmt(upd):'ما انحفظ جدول للحين. الجدول اللي تشوفه هو الموجود على الموقع حالياً.';
   $('prev').textContent=msg();
+  drawList();
   queueImg();
 }
 const fmt=iso=>{const t=new Date(iso);return DW[t.getDay()]+' '+t.getDate()+' '+MN[t.getMonth()]+'، '+t.toLocaleTimeString('ar-BH',{hour:'numeric',minute:'2-digit'})};
-$('grid').addEventListener('click',e=>{
-  const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
-  if(brush==='B')delete a[d];else a[d]=brush;
-  draw();bar();
+
+// ===== نافذة اليوم: الفترات وتفاصيل الحجز =====
+const SRC=['واتساب','انستغرام','كاف البحرين','اتصال','زبون قديم'];
+let DD=null;
+function openDay(d){
+  const t={};for(const k of PERS())t[k]={on:booked(d,k),...(bk[d]?.[k]||{n:'',p:'',s:'',t:''})};
+  DD={d,t};
+  $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
+  $('ddp').innerHTML=PERS().map(k=>`<section class="per" data-k="${k}">
+    <div class="ph2"><b>${PNAME[k]}</b><div class="tg"><button type="button" data-on="0">${ic('ok')}متوفر</button><button type="button" data-on="1">${ic('x')}محجوز</button></div></div>
+    <div class="bf">
+      ${k==='M'?'<button type="button" class="btn gh sm cp" data-cp="1">نفس حاجز الفترة الصباحية</button>':''}
+      <div class="g2"><label class="f">اسم الحاجز<input class="inp" data-f="n" maxlength="60" autocomplete="off"></label>
+      <label class="f">رقم الهاتف<input class="inp" data-f="p" inputmode="tel" dir="ltr" maxlength="16" autocomplete="off"></label></div>
+      <label class="f">جهة الحجز</label><div class="chips">${SRC.map(x=>`<button type="button" data-src="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <input class="inp" data-f="s" maxlength="40" placeholder="أو اكتب جهة ثانية" style="margin-top:8px">
+      <label class="f">ملاحظات<textarea class="inp" data-f="t" maxlength="300" rows="2" placeholder="مثلاً: دفع العربون، عدد الأشخاص…"></textarea></label>
+    </div></section>`).join('');
+  for(const k of PERS())fillPer(k);
+  $('dd').showModal();
+}
+function fillPer(k){
+  const sec=$('ddp').querySelector(`[data-k="${k}"]`),v=DD.t[k];
+  for(const b of sec.querySelectorAll('[data-on]'))b.setAttribute('aria-pressed',String(b.dataset.on==='1'===v.on));
+  sec.querySelector('.bf').hidden=!v.on;
+  for(const f of ['n','p','s','t'])sec.querySelector(`[data-f="${f}"]`).value=v[f]||'';
+  srcChips(sec);
+  const cp=sec.querySelector('[data-cp]');if(cp)cp.hidden=!(DD.t.S&&DD.t.S.on);
+}
+function srcChips(sec){const v=sec.querySelector('[data-f="s"]').value;for(const c of sec.querySelectorAll('[data-src]'))c.setAttribute('aria-pressed',String(c.dataset.src===v))}
+function readPer(k){const sec=$('ddp').querySelector(`[data-k="${k}"]`);for(const f of ['n','p','s','t'])DD.t[k][f]=sec.querySelector(`[data-f="${f}"]`).value}
+$('ddp').addEventListener('click',e=>{
+  const sec=e.target.closest('.per');if(!sec)return;const k=sec.dataset.k;
+  const on=e.target.closest('[data-on]'),src=e.target.closest('[data-src]'),cp=e.target.closest('[data-cp]');
+  if(on){readPer(k);DD.t[k].on=on.dataset.on==='1';fillPer(k);if(k==='S'&&DD.t.M)fillPer('M');if(DD.t[k].on)sec.querySelector('[data-f="n"]').focus()}
+  if(src){const i=sec.querySelector('[data-f="s"]');i.value=i.value===src.dataset.src?'':src.dataset.src;srcChips(sec)}
+  if(cp){readPer('S');readPer('M');for(const f of ['n','p','s','t'])DD.t.M[f]=DD.t.S[f];fillPer('M')}
 });
-const dirty=()=>{const k=new Set([...Object.keys(a),...Object.keys(orig)]);for(const x of k)if((a[x]||'B')!==(orig[x]||'B'))return true;return false};
+$('ddp').addEventListener('input',e=>{if(e.target.dataset.f==='s')srcChips(e.target.closest('.per'))});
+$('ddok').onclick=()=>{
+  const {d,t}=DD;for(const k of PERS())readPer(k);
+  let s;if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
+  if(s==='B')delete a[d];else a[d]=s;
+  const rec={};for(const k of PERS()){const v=t[k];if(v.on&&(v.n.trim()||v.p.trim()||v.s.trim()||v.t.trim()))rec[k]={n:v.n.trim(),p:v.p.trim(),s:v.s.trim(),t:v.t.trim()}}
+  if(Object.keys(rec).length)bk[d]=rec;else delete bk[d];
+  $('dd').close();draw();bar();
+};
+$('ddx').onclick=()=>$('dd').close();
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openDay(+b.dataset.d)});
+
+// ===== قائمة الحجوزات الجاية =====
+function drawList(){
+  const rows=[];
+  for(let d=START;d<=DAYS;d++)for(const k of PERS())if(booked(d,k))rows.push({d,k,b:bk[d]?.[k]});
+  $('bkn').textContent=rows.length?rows.length+(rows.length===1?' حجز':' حجوزات'):'';
+  $('bkl').innerHTML=rows.length?rows.map(({d,k,b})=>{
+    const tel=b?.p?b.p.replace(/[^\d+]/g,''):'',wn=tel.replace(/^\+/,'').replace(/^00/,''),wnum2=wn.length===8?'973'+wn:wn;
+    return `<li><button class="bd" data-od="${d}"><span class="dt"><b>${d}</b><small>${DW[new Date(Y,M-1,d).getDay()]}</small></span>
+      <span class="bi"><b>${b?.n?esc(b.n):'<span class="mutd">بدون تفاصيل، اضغط عشان تضيف</span>'}</b><small>${PNAME[k]}${b?.s?' · '+esc(b.s):''}</small>${b?.t?`<small class="nt">${esc(b.t)}</small>`:''}</span></button>
+      ${tel?`<span class="ba"><a class="btn gh sm" href="tel:${esc(tel)}" aria-label="اتصال ${esc(b.n||'')}">${ic('phone')}</a><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wnum2)}" aria-label="واتساب ${esc(b.n||'')}">${ic('chat')}</a></span>`:''}</li>`}).join('')
+    :'<li class="empty">ما في حجوزات جاية. اضغط على أي يوم في الجدول عشان تسجّل حجز.</li>';
+}
+$('bkl').addEventListener('click',e=>{const b=e.target.closest('[data-od]');if(b)openDay(+b.dataset.od)});
+
+const dirty=()=>{const k=new Set([...Object.keys(a),...Object.keys(orig)]);for(const x of k)if((a[x]||'B')!==(orig[x]||'B'))return true;return JSON.stringify(bk)!==origBk};
 function bar(){
   const dt=dirty();
   $('svm').textContent=dt?'عندك تغييرات ما انحفظت':'كل شي محفوظ، والموقع محدّث';
   $('svm').classList.toggle('dirty',dt);$('sb').disabled=!dt;$('undo').hidden=!dt;
 }
-$('undo').onclick=()=>{a=Object.assign({},orig);draw();bar()};
+$('undo').onclick=()=>{a=Object.assign({},orig);bk=JSON.parse(origBk);draw();bar()};
 async function save(){
   $('sb').disabled=true;$('svm').textContent='جاري الحفظ...';
   const clean={};for(const [k,v] of Object.entries(a))if(v!=='B'&&+k>=1)clean[k]=v;
-  try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({months:{[MK]:clean}})});
-    a=Object.assign({},d.sched.months[MK]||{});orig=Object.assign({},a);upd=d.sched.u;draw();bar();return true;
+  try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({months:{[MK]:clean},bookings:{[MK]:bk}})});
+    a=Object.assign({},d.sched.months[MK]||{});orig=Object.assign({},a);upd=d.sched.u;
+    bk=JSON.parse(JSON.stringify((d.bookings||{})[MK]||{}));origBk=JSON.stringify(bk);draw();bar();return true;
   }catch(err){$('svm').textContent=err.message;$('svm').classList.add('dirty');$('sb').disabled=false;return false}
 }
 $('sb').onclick=save;
