@@ -2,7 +2,7 @@
 import { store, json, fail, verify, cleanMonths, cleanPhones, body } from "../lib/core.mjs";
 
 export default async (req) => {
-  const tok = verify(req);
+  const tok = await verify(req);
   if (!tok || tok.role !== "owner") return fail("لازم تسجل دخول", 401);
   const st = store();
   const acct = await st.get("acct/" + tok.u, { type: "json" });

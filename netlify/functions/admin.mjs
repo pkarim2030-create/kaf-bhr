@@ -2,7 +2,7 @@
 import { store, json, fail, verify, hashPw, USER_RE, POOL_RE, body } from "../lib/core.mjs";
 
 export default async (req) => {
-  const tok = verify(req);
+  const tok = await verify(req);
   if (!tok || tok.role !== "admin") return fail("لازم تسجل دخول كأدمن", 401);
   const st = store();
 

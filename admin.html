@@ -22,10 +22,20 @@
 <main class="wrap">
   <form class="card login" id="lf" hidden>
     <h2>دخول الأدمن</h2>
-    <p class="sub">الرقم السري هو ADMIN_PASSWORD اللي حطيته في إعدادات Netlify.</p>
+    <p class="sub">ادخل بالرقم السري حق الأدمن.</p>
     <label class="f">الرقم السري<input class="inp" id="lp" type="password" dir="ltr" autocomplete="current-password" required></label>
     <div class="err" id="le" hidden></div>
     <button class="btn pri full" id="lb">دخول</button>
+  </form>
+
+  <form class="card login" id="sf" hidden>
+    <h2>تجهيز لوحة الأدمن</h2>
+    <p class="sub">هذي أول مرة. اكتب رمز الإعداد اللي وصلك، واختر رقم سري لك انت. بعدها الرمز يبطل وما ينفع مرة ثانية.</p>
+    <label class="f">رمز الإعداد<input class="inp mono" id="sc" dir="ltr" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" required></label>
+    <label class="f">رقمك السري الجديد (8 خانات أو أكثر)<input class="inp" id="sp1" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></label>
+    <label class="f">أعد كتابة الرقم السري<input class="inp" id="sp2" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></label>
+    <div class="err" id="se" hidden></div>
+    <button class="btn pri full" id="sb">حفظ والدخول</button>
   </form>
 
   <section id="dash" hidden style="display:flex;flex-direction:column;gap:18px">
@@ -74,12 +84,29 @@ async function api(path,opt={}){
   if(!r.ok)throw new Error(d.error||'صار خطأ، جرّب مرة ثانية');
   return d;
 }
-function logout(){tok='';try{sessionStorage.removeItem('kafAdmin')}catch(_){}$('dash').hidden=true;$('out').hidden=true;$('lf').hidden=false}
+function logout(){tok='';try{sessionStorage.removeItem('kafAdmin')}catch(_){}$('dash').hidden=true;$('out').hidden=true;$('sf').hidden=true;$('lf').hidden=false}
+function setupMode(){$('lf').hidden=true;$('dash').hidden=true;$('sf').hidden=false}
+async function login(pw){
+  const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'admin',password:pw})});
+  const d=await r.json().catch(()=>({}));
+  if(d.setup){setupMode();return false}
+  if(!r.ok)throw new Error(d.error||'صار خطأ، جرّب مرة ثانية');
+  tok=d.token;try{sessionStorage.setItem('kafAdmin',tok)}catch(_){}await load();return true;
+}
+$('sf').addEventListener('submit',async e=>{
+  e.preventDefault();$('se').hidden=true;
+  if($('sp1').value!==$('sp2').value){$('se').textContent='الرقمين السريين مو نفس بعض';$('se').hidden=false;return}
+  $('sb').disabled=true;
+  try{const r=await fetch('/api/setup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('sc').value,password:$('sp1').value})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'صار خطأ، جرّب مرة ثانية');
+    await login($('sp1').value);$('sp1').value=$('sp2').value=$('sc').value='';$('sf').hidden=true;
+  }catch(err){$('se').textContent=err.message;$('se').hidden=false}
+  $('sb').disabled=false;
+});
 $('out').onclick=logout;
 $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('le').hidden=true;$('lb').disabled=true;
-  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:'admin',password:$('lp').value})});
-    tok=d.token;try{sessionStorage.setItem('kafAdmin',tok)}catch(_){}$('lp').value='';await load();
+  try{if(await login($('lp').value))$('lp').value='';
   }catch(err){$('le').textContent=err.message;$('le').hidden=false}
   $('lb').disabled=false;
 });
@@ -123,7 +150,7 @@ $('af').addEventListener('submit',async e=>{
 });
 $('cc').onclick=async()=>{try{await navigator.clipboard.writeText($('cm').textContent);$('cc').textContent='انتسخ ✓'}catch(_){}};
 $('cx').onclick=()=>{$('cd').close();$('cc').textContent='نسخ الرسالة'};
-if(tok)load().catch(()=>logout());else logout();
+if(tok)load().catch(()=>logout());else{logout();fetch('/api/setup').then(r=>r.json()).then(d=>{if(d.needed)setupMode()}).catch(()=>{})}
 }
 </script>
 </body>

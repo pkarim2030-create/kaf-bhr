@@ -17,29 +17,38 @@ export const fail = (msg, status = 400) => json({ error: msg }, status);
 
 const env = (k) => (globalThis.Netlify?.env?.get?.(k) ?? process.env[k]) || "";
 
-const secret = () => {
-  const s = env("SESSION_SECRET");
-  if (s.length < 16) throw new Error("SESSION_SECRET missing");
-  return s;
-};
-
 export const adminPassword = () => env("ADMIN_PASSWORD");
 
-const b64u = (b) => Buffer.from(b).toString("base64url");
-const hmac = (s) => crypto.createHmac("sha256", secret()).update(s).digest("base64url");
-
-// توكن موقّع: ما يقدر أحد يغيّر فيه رقم الاستراحة بدون ما يخرب التوقيع
-export function sign(payload, days = 30) {
-  const body = b64u(JSON.stringify({ ...payload, exp: Date.now() + days * 864e5 }));
-  return body + "." + hmac(body);
+// مفتاح التوقيع: من إعدادات Netlify إذا موجود، وإلا السيرفر يسويه لحاله مرة وحدة ويحفظه
+let SECRET = null;
+async function secret() {
+  if (SECRET) return SECRET;
+  const e = env("SESSION_SECRET");
+  if (e.length >= 16) return (SECRET = e);
+  const st = store();
+  let s = await st.get("cfg/secret", { type: "json" });
+  if (!s) {
+    await st.setJSON("cfg/secret", { k: crypto.randomBytes(48).toString("base64url") }, { onlyIfNew: true });
+    s = await st.get("cfg/secret", { type: "json" });
+  }
+  return (SECRET = s.k);
 }
 
-export function verify(req) {
+const b64u = (b) => Buffer.from(b).toString("base64url");
+const hmac = async (s) => crypto.createHmac("sha256", await secret()).update(s).digest("base64url");
+
+// توكن موقّع: ما يقدر أحد يغيّر فيه رقم الاستراحة بدون ما يخرب التوقيع
+export async function sign(payload, days = 30) {
+  const body = b64u(JSON.stringify({ ...payload, exp: Date.now() + days * 864e5 }));
+  return body + "." + (await hmac(body));
+}
+
+export async function verify(req) {
   const h = req.headers.get("authorization") || "";
   const t = h.startsWith("Bearer ") ? h.slice(7) : "";
   const [body, sig] = t.split(".");
   if (!body || !sig) return null;
-  const good = Buffer.from(hmac(body));
+  const good = Buffer.from(await hmac(body));
   const got = Buffer.from(sig);
   if (good.length !== got.length || !crypto.timingSafeEqual(good, got)) return null;
   try {
@@ -49,6 +58,13 @@ export function verify(req) {
     return null;
   }
 }
+
+// رمز الإعداد لمرة وحدة: نحفظ بصمته بس (مو الرمز نفسه)، ويبطل بعد ما ينحط رقم الأدمن
+export const SETUP_HASH = "e6d2555536bae5400a84133b82bcc4ab7a49b6296e7a913fb05efbb84294f594";
+export const setupOk = (code) => {
+  const h = crypto.createHash("sha256").update(String(code).toUpperCase().replace(/[^A-Z0-9]/g, "")).digest();
+  return crypto.timingSafeEqual(h, Buffer.from(SETUP_HASH, "hex"));
+};
 
 export async function hashPw(pw) {
   const salt = crypto.randomBytes(16);

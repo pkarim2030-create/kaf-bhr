@@ -10,15 +10,18 @@ export default async (req) => {
   const st = store();
 
   if (user === "admin") {
+    // الرقم السري للأدمن: من إعدادات Netlify إذا موجود، وإلا اللي انحفظ من صفحة الأدمن أول مرة
     const ap = adminPassword();
-    if (ap.length < 8) return fail("الأدمن غير مفعّل: لازم يتحط ADMIN_PASSWORD في إعدادات Netlify", 503);
+    const rec = ap.length >= 8 ? null : await st.get("cfg/admin", { type: "json" });
+    if (ap.length < 8 && !rec) return json({ error: "setup", setup: true }, 409);
     if (await tooMany(st, "admin")) return fail("محاولات كثيرة، جرّب بعد ربع ساعة", 429);
-    if (!sameSecret(pw, ap)) {
+    const ok = rec ? await checkPw(pw, rec) : sameSecret(pw, ap);
+    if (!ok) {
       await noteFail(st, "admin");
       return fail("الرقم السري غلط", 401);
     }
     await clearFail(st, "admin");
-    return json({ token: sign({ role: "admin" }, 7), role: "admin" });
+    return json({ token: await sign({ role: "admin", av: rec?.v || 0 }, 7), role: "admin" });
   }
 
   if (!USER_RE.test(user)) return fail("اسم المستخدم أو الرقم السري غلط", 401);
@@ -29,7 +32,7 @@ export default async (req) => {
     return fail("اسم المستخدم أو الرقم السري غلط", 401);
   }
   await clearFail(st, user);
-  return json({ token: sign({ role: "owner", u: user, pool: acct.pool, tv: acct.tv || 0 }), role: "owner", pool: acct.pool });
+  return json({ token: await sign({ role: "owner", u: user, pool: acct.pool, tv: acct.tv || 0 }), role: "owner", pool: acct.pool });
 };
 
 export const config = { path: "/api/login" };
