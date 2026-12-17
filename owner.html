@@ -166,7 +166,7 @@ async function load(){
   pool=window.KAF_POOLS.find(p=>p.id===d.pool)||{id:d.pool,n:'استراحة',a:{}};
   a=d.sched?Object.assign({},(d.sched.months||{})[MK]||{}):Object.assign({},pool.a||{});
   orig=Object.assign({},a);phones=d.phones||[];upd=d.sched?.u||null;label=d.label||'';
-  bk=JSON.parse(JSON.stringify((d.bookings||{})[MK]||{}));origBk=JSON.stringify(bk);
+  bk=JSON.parse(JSON.stringify((d.bookings||{})[MK]||{}));origBk=JSON.stringify(bk);mySrc=d.sources||[];
   $('lf').hidden=true;$('dash').hidden=false;$('out').hidden=false;$('sv').hidden=false;
   $('who').textContent=d.username;
   names();
@@ -202,10 +202,12 @@ function draw(){
 const fmt=iso=>{const t=new Date(iso);return DW[t.getDay()]+' '+t.getDate()+' '+MN[t.getMonth()]+'، '+t.toLocaleTimeString('ar-BH',{hour:'numeric',minute:'2-digit'})};
 
 // ===== نافذة اليوم: الفترات وتفاصيل الحجز =====
-const SRC=['واتساب','انستغرام','كاف البحرين','اتصال','زبون قديم'];
+const SRC0=['واتساب','انستغرام','كاف البحرين','اتصال','زبون قديم'];
+let mySrc=[];
+const SRC=()=>[...SRC0,...mySrc.filter(x=>!SRC0.includes(x))];
 let DD=null;
 function openDay(d){
-  const t={};for(const k of PERS())t[k]={on:booked(d,k),...(bk[d]?.[k]||{n:'',p:'',s:'',t:''})};
+  const t={};for(const k of PERS())t[k]={on:booked(d,k),...(bk[d]?.[k]||{n:'',p:'',s:'',t:'',d:'',tot:''})};
   DD={d,t};
   $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
   $('ddp').innerHTML=PERS().map(k=>`<section class="per" data-k="${k}">
@@ -214,40 +216,53 @@ function openDay(d){
       ${k==='M'?'<button type="button" class="btn gh sm cp" data-cp="1">نفس حاجز الفترة الصباحية</button>':''}
       <div class="g2"><label class="f">اسم الحاجز<input class="inp" data-f="n" maxlength="60" autocomplete="off"></label>
       <label class="f">رقم الهاتف<input class="inp" data-f="p" inputmode="tel" dir="ltr" maxlength="16" autocomplete="off"></label></div>
-      <label class="f">جهة الحجز</label><div class="chips">${SRC.map(x=>`<button type="button" data-src="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-      <input class="inp" data-f="s" maxlength="40" placeholder="أو اكتب جهة ثانية" style="margin-top:8px">
+      <label class="f">جهة الحجز</label><div class="chips">${SRC().map(x=>`<span class="chw"><button type="button" data-src="${esc(x)}">${esc(x)}</button>${SRC0.includes(x)?'':`<button type="button" class="chx" data-rm="${esc(x)}" aria-label="شيل ${esc(x)} من الخيارات">×</button>`}</span>`).join('')}</div>
+      <input class="inp" data-f="s" maxlength="40" placeholder="أو اكتب جهة جديدة، وبتنحفظ للمرات الجاية" style="margin-top:8px">
+      <div class="g3"><label class="f">السعر الكلي<span class="cur"><input class="inp" data-f="tot" inputmode="decimal" dir="ltr" maxlength="9" autocomplete="off"><i>د.ب</i></span></label>
+      <label class="f">المقدم (العربون)<span class="cur"><input class="inp" data-f="d" inputmode="decimal" dir="ltr" maxlength="9" autocomplete="off"><i>د.ب</i></span></label>
+      <div class="f rem"><span>الباقي</span><b data-rem>—</b></div></div>
       <label class="f">ملاحظات<textarea class="inp" data-f="t" maxlength="300" rows="2" placeholder="مثلاً: دفع العربون، عدد الأشخاص…"></textarea></label>
     </div></section>`).join('');
   for(const k of PERS())fillPer(k);
-  $('dd').showModal();
+  if(!$('dd').open)$('dd').showModal();
 }
+openDay.re=()=>{const keep=DD;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k)};
+const FF=['n','p','s','t','d','tot'];
+const num=v=>{const x=parseFloat(String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d.]/g,''));return isNaN(x)?null:x};
+const bd=v=>(Math.round(v*1000)/1000).toString();
+function remOf(b){const t=num(b.tot),d=num(b.d);return t==null?null:t-(d||0)}
+function showRem(sec){const r=remOf({tot:sec.querySelector('[data-f="tot"]').value,d:sec.querySelector('[data-f="d"]').value});const el=sec.querySelector('[data-rem]');el.textContent=r==null?'—':bd(r)+' د.ب';el.classList.toggle('neg',r!=null&&r<0)}
 function fillPer(k){
   const sec=$('ddp').querySelector(`[data-k="${k}"]`),v=DD.t[k];
   for(const b of sec.querySelectorAll('[data-on]'))b.setAttribute('aria-pressed',String(b.dataset.on==='1'===v.on));
   sec.querySelector('.bf').hidden=!v.on;
-  for(const f of ['n','p','s','t'])sec.querySelector(`[data-f="${f}"]`).value=v[f]||'';
-  srcChips(sec);
+  for(const f of FF)sec.querySelector(`[data-f="${f}"]`).value=v[f]||'';
+  srcChips(sec);showRem(sec);
   const cp=sec.querySelector('[data-cp]');if(cp)cp.hidden=!(DD.t.S&&DD.t.S.on);
 }
 function srcChips(sec){const v=sec.querySelector('[data-f="s"]').value;for(const c of sec.querySelectorAll('[data-src]'))c.setAttribute('aria-pressed',String(c.dataset.src===v))}
-function readPer(k){const sec=$('ddp').querySelector(`[data-k="${k}"]`);for(const f of ['n','p','s','t'])DD.t[k][f]=sec.querySelector(`[data-f="${f}"]`).value}
+function readPer(k){const sec=$('ddp').querySelector(`[data-k="${k}"]`);for(const f of FF)DD.t[k][f]=sec.querySelector(`[data-f="${f}"]`).value}
 $('ddp').addEventListener('click',e=>{
   const sec=e.target.closest('.per');if(!sec)return;const k=sec.dataset.k;
   const on=e.target.closest('[data-on]'),src=e.target.closest('[data-src]'),cp=e.target.closest('[data-cp]');
   if(on){readPer(k);DD.t[k].on=on.dataset.on==='1';fillPer(k);if(k==='S'&&DD.t.M)fillPer('M');if(DD.t[k].on)sec.querySelector('[data-f="n"]').focus()}
+  const rm=e.target.closest('[data-rm]');
+  if(rm){mySrc=mySrc.filter(x=>x!==rm.dataset.rm);saveSrc();for(const kk of PERS())readPer(kk);openDay.re();return}
   if(src){const i=sec.querySelector('[data-f="s"]');i.value=i.value===src.dataset.src?'':src.dataset.src;srcChips(sec)}
-  if(cp){readPer('S');readPer('M');for(const f of ['n','p','s','t'])DD.t.M[f]=DD.t.S[f];fillPer('M')}
+  if(cp){readPer('S');readPer('M');for(const f of FF)DD.t.M[f]=DD.t.S[f];fillPer('M')}
 });
-$('ddp').addEventListener('input',e=>{if(e.target.dataset.f==='s')srcChips(e.target.closest('.per'))});
+$('ddp').addEventListener('input',e=>{const f=e.target.dataset.f,sec=e.target.closest('.per');if(f==='s')srcChips(sec);if(f==='d'||f==='tot')showRem(sec)});
 $('ddok').onclick=()=>{
   const {d,t}=DD;for(const k of PERS())readPer(k);
   let s;if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
   if(s==='B')delete a[d];else a[d]=s;
-  const rec={};for(const k of PERS()){const v=t[k];if(v.on&&(v.n.trim()||v.p.trim()||v.s.trim()||v.t.trim()))rec[k]={n:v.n.trim(),p:v.p.trim(),s:v.s.trim(),t:v.t.trim()}}
+  const rec={};for(const k of PERS()){const v=t[k];const r={n:v.n.trim(),p:v.p.trim(),s:v.s.trim(),t:v.t.trim(),d:v.d.trim(),tot:v.tot.trim()};if(v.on&&Object.values(r).some(Boolean))rec[k]=r;
+    if(v.on&&r.s&&!SRC().includes(r.s)){mySrc=[...mySrc,r.s].slice(-30);saveSrc()}}
   if(Object.keys(rec).length)bk[d]=rec;else delete bk[d];
   $('dd').close();draw();bar();
 };
 $('ddx').onclick=()=>$('dd').close();
+function saveSrc(){api('/api/my',{method:'PUT',body:JSON.stringify({sources:mySrc})}).then(d=>{mySrc=d.sources||mySrc}).catch(()=>{})}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openDay(+b.dataset.d)});
 
 // ===== قائمة الحجوزات الجاية =====
@@ -258,7 +273,7 @@ function drawList(){
   $('bkl').innerHTML=rows.length?rows.map(({d,k,b})=>{
     const tel=b?.p?b.p.replace(/[^\d+]/g,''):'',wn=tel.replace(/^\+/,'').replace(/^00/,''),wnum2=wn.length===8?'973'+wn:wn;
     return `<li><button class="bd" data-od="${d}"><span class="dt"><b>${d}</b><small>${DW[new Date(Y,M-1,d).getDay()]}</small></span>
-      <span class="bi"><b>${b?.n?esc(b.n):'<span class="mutd">بدون تفاصيل، اضغط عشان تضيف</span>'}</b><small>${PNAME[k]}${b?.s?' · '+esc(b.s):''}</small>${b?.t?`<small class="nt">${esc(b.t)}</small>`:''}</span></button>
+      <span class="bi"><b>${b?.n?esc(b.n):`<span class="mutd">${b?'بدون اسم':'بدون تفاصيل، اضغط عشان تضيف'}</span>`}</b><small>${PNAME[k]}${b?.s?' · '+esc(b.s):''}</small>${b&&(b.tot||b.d)?`<small class="mn">${b.tot?'الكلي '+esc(b.tot):''}${b.d?(b.tot?' · ':'')+'المقدم '+esc(b.d):''}${remOf(b)!=null?' · <b>الباقي '+bd(remOf(b))+' د.ب</b>':' د.ب'}</small>`:''}${b?.t?`<small class="nt">${esc(b.t)}</small>`:''}</span></button>
       ${tel?`<span class="ba"><a class="btn gh sm" href="tel:${esc(tel)}" aria-label="اتصال ${esc(b.n||'')}">${ic('phone')}</a><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wnum2)}" aria-label="واتساب ${esc(b.n||'')}">${ic('chat')}</a></span>`:''}</li>`}).join('')
     :'<li class="empty">ما في حجوزات جاية. اضغط على أي يوم في الجدول عشان تسجّل حجز.</li>';
 }

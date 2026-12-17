@@ -1,5 +1,5 @@
 // صاحب الاستراحة: يقرأ ويعدّل جدول استراحته هو بس، وأرقامه
-import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, body } from "../lib/core.mjs";
+import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, cleanSources, body } from "../lib/core.mjs";
 
 export default async (req) => {
   const tok = await verify(req);
@@ -14,7 +14,7 @@ export default async (req) => {
   if (req.method === "GET") {
     const s = (await st.get(key, { type: "json" })) || null;
     const bk = (await st.get(bkey, { type: "json" })) || { months: {} };
-    return json({ username: tok.u, pool: acct.pool, sched: s, bookings: bk.months || {}, phones: acct.phones || [], label: acct.label || "" });
+    return json({ username: tok.u, pool: acct.pool, sched: s, bookings: bk.months || {}, phones: acct.phones || [], label: acct.label || "", sources: acct.sources || [] });
   }
 
   if (req.method === "PUT") {
@@ -51,7 +51,13 @@ export default async (req) => {
       acctNext.phones = p;
       res.phones = p;
     }
-    if (b.label !== undefined || b.phones !== undefined) await st.setJSON("acct/" + tok.u, acctNext);
+    if (b.sources !== undefined) {
+      const src = cleanSources(b.sources);
+      if (!src) return fail("جهات الحجز فيها خطأ");
+      acctNext.sources = src;
+      res.sources = src;
+    }
+    if (b.label !== undefined || b.phones !== undefined || b.sources !== undefined) await st.setJSON("acct/" + tok.u, acctNext);
     return json({ ok: true, ...res });
   }
 

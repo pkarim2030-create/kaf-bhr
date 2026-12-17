@@ -112,6 +112,21 @@ export function cleanMonths(input) {
   return out;
 }
 
+const money = (v) => {
+  const m = String(v ?? "").replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^\d.]/g, "").match(/^\d{0,6}(\.\d{0,3})?/);
+  return m && m[0] !== "." ? m[0].replace(/\.$/, "") : "";
+};
+
+export function cleanSources(list) {
+  if (!Array.isArray(list) || list.length > 30) return null;
+  const out = [];
+  for (const x of list) {
+    const t = String(x ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
 // تفاصيل الحجوزات (خاصة بصاحب الاستراحة): { "2026-12": { "18": { "S": {n,p,s,t}, "M": {...} } } }
 // S الفترة الصباحية، M المسائية، A اليوم كامل (للمخيمات)
 export function cleanBookings(input) {
@@ -136,8 +151,10 @@ export function cleanBookings(input) {
           p: String(b.p ?? "").replace(/[^\d+]/g, "").slice(0, 16),
           s: str(b.s, 40),
           t: String(b.t ?? "").trim().slice(0, 300),
+          d: money(b.d), // المقدم
+          tot: money(b.tot), // السعر الكلي
         };
-        if (!rec.n && !rec.p && !rec.s && !rec.t) continue;
+        if (!rec.n && !rec.p && !rec.s && !rec.t && !rec.d && !rec.tot) continue;
         (out[mk][String(n)] ||= {})[k] = rec;
       }
     }

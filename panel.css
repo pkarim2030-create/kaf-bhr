@@ -159,3 +159,17 @@ dialog.ddl{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);ov
 .chips button{min-height:38px;padding:4px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;border:1.5px solid transparent}
 .chips button[aria-pressed=true]{border-color:var(--acc);background:var(--card);color:var(--acc)}
 textarea.inp{resize:vertical;min-height:64px}
+
+.chw{display:inline-flex;align-items:center}
+.chw .chx{min-height:38px;min-width:30px;margin-inline-start:-6px;border-radius:999px;color:var(--mut);font-size:18px;line-height:1}
+.chw .chx:hover{color:var(--bkink)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+@media(max-width:480px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3 .rem{grid-column:1/-1}}
+.cur{position:relative;display:block}
+.cur i{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--mut);pointer-events:none}
+.cur .inp{padding-inline-end:44px}
+.rem{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;margin-top:14px}
+.rem b{min-height:48px;display:flex;align-items:center;padding:0 14px;border-radius:14px;background:var(--okc);color:var(--okink);font-family:Alexandria,sans-serif}
+.rem b.neg{background:var(--bk);color:var(--bkink)}
+.bkl .bi .mn{color:var(--ink)}
+.bkl .bi .mn b{color:var(--okink)}
