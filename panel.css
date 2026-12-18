@@ -176,7 +176,7 @@ textarea.inp{resize:vertical;min-height:64px}
 .bkl .bi .mn{color:var(--ink)}
 .bkl .bi .mn b{color:var(--okink)}
 
-.dayc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:var(--soft);font-weight:700}
+.dayc{margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:var(--soft);font-weight:700}
 .dayc .tg button[data-cl="1"][aria-pressed=true]{background:#14161c;color:#fff}
 .dayc .tg button[data-cl="0"][aria-pressed=true]{background:var(--okc);color:var(--okink)}
 .holn{font-size:13px;font-weight:600;color:#9d174d;background:#fde4f1;padding:8px 12px;border-radius:12px}

@@ -214,7 +214,7 @@ function openDay(d){
   DD={d,t};
   $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
   DD.closed=st(d)==='C';DD.cr=bk[d]?.C?.t||'';
-  $('ddp').innerHTML=(HOL.has(d)?'<p class="holn">هذا اليوم إجازة رسمية، ويطلع بالوردي إذا كان متاح.</p>':'')+`<div class="dayc"><span>حالة اليوم</span><div class="tg"><button type="button" data-cl="0">${ic('ok')}مفتوح</button><button type="button" data-cl="1">${ic('x')}مغلق</button></div></div><div class="clr"><label class="f">سبب الإغلاق<input class="inp" data-cr maxlength="100" placeholder="مثلاً صيانة" autocomplete="off"></label><div class="chips"><button type="button" data-crq="صيانة">صيانة</button></div><p class="note">السبب لك انت بس. الزبون يشوف بس إن اليوم مغلق.</p></div>`+PERS().map(k=>`<section class="per" data-k="${k}">
+  $('ddp').innerHTML=(HOL.has(d)?'<p class="holn">هذا اليوم إجازة رسمية، ويطلع بالوردي إذا كان متاح.</p>':'')+PERS().map(k=>`<section class="per" data-k="${k}">
     <div class="ph2"><b>${PNAME[k]}</b><div class="tg"><button type="button" data-on="0">${ic('ok')}متوفر</button><button type="button" data-on="1">${ic('x')}محجوز</button></div></div>
     <div class="bf">
       ${k==='M'?'<button type="button" class="btn gh sm cp" data-cp="1">نفس حاجز الفترة الصباحية</button>':''}
@@ -226,7 +226,7 @@ function openDay(d){
       <label class="f">المقدم (العربون)<span class="cur"><input class="inp" data-f="d" inputmode="decimal" dir="ltr" maxlength="9" autocomplete="off"><i>د.ب</i></span></label>
       <div class="f rem"><span>الباقي</span><b data-rem>—</b></div></div>
       <label class="f">ملاحظات<textarea class="inp" data-f="t" maxlength="300" rows="2" placeholder="مثلاً: دفع العربون، عدد الأشخاص…"></textarea></label>
-    </div></section>`).join('');
+    </div></section>`).join('')+`<div class="dayc"><span>إغلاق اليوم</span><div class="tg"><button type="button" data-cl="0">${ic('ok')}مفتوح</button><button type="button" data-cl="1">${ic('x')}مغلق</button></div></div><div class="clr"><label class="f">سبب الإغلاق<input class="inp" data-cr maxlength="100" placeholder="مثلاً صيانة" autocomplete="off"></label><div class="chips"><button type="button" data-crq="صيانة">صيانة</button></div><p class="note">السبب لك انت بس. الزبون يشوف بس إن اليوم مغلق.</p></div>`;
   for(const k of PERS())fillPer(k);fillClosed();
   if(!$('dd').open)$('dd').showModal();
 }
