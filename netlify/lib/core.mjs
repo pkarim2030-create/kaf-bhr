@@ -162,6 +162,37 @@ export function cleanBookings(input) {
   return out;
 }
 
+// أسعار صاحب الاستراحة: السعر الأصلي (v) والعرض (o) اختياري، وأيام خاصة، والتأمين، وأوقات الفترات
+// { r:{v,o}, h:{v,o}, sp:[{d:"2026-12-31",t,v,o}], ins, tS:[from,to], tM:[from,to], tA:[from,to], note }
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+export function cleanPrices(x) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  const vo = (o) => {
+    if (!o || typeof o !== "object") return null;
+    const v = money(o.v), off = money(o.o);
+    if (!v) return null;
+    return off && +off > 0 && +off < +v ? { v, o: off } : { v };
+  };
+  const out = { r: vo(x.r), h: vo(x.h), sp: [], ins: money(x.ins) };
+  if (Array.isArray(x.sp)) {
+    if (x.sp.length > 30) return null;
+    for (const q of x.sp) {
+      const d = String(q?.d ?? "");
+      if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d)) continue;
+      const p = vo(q);
+      if (!p) continue;
+      out.sp.push({ d, t: String(q.t ?? "").replace(/\s+/g, " ").trim().slice(0, 40), ...p });
+    }
+    out.sp.sort((a, b) => a.d.localeCompare(b.d));
+  }
+  for (const k of ["tS", "tM", "tA"]) {
+    const a = x[k];
+    if (Array.isArray(a) && a.length === 2 && TIME_RE.test(a[0]) && TIME_RE.test(a[1])) out[k] = [a[0], a[1]];
+  }
+  out.note = String(x.note ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+  return out;
+}
+
 export function cleanPhones(list) {
   if (!Array.isArray(list) || list.length > 50) return null;
   const out = [];

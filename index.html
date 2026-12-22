@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f2759">
 <title>كاف البحرين</title>
-<meta name="claude:search" content="موقع لتوفر الاستراحات والبرك والمخيمات لشهر ديسمبر يتصفحه الزبون. يختار يوم أو أكثر من التقويم ويشوف المتوفر صباحاً أو مساءً، وفيه صفحة لكل الاستراحات بمميزاتها، ويضغط على أي استراحة تطلع له نافذة فيها فيديوها على انستغرام وتفاصيلها، وفيه صفحة لجدول كل استراحة. تصميم كحلي ورمادي بشريط جانبي وبطاقات، أشبه بلوحة حجوزات أو تقويم إتاحة.">
+<meta name="claude:search" content="موقع لتوفر الاستراحات والبرك والمخيمات للشهر الحالي والجاي يتصفحه الزبون. يختار يوم أو أكثر من التقويم ويشوف المتوفر صباحاً أو مساءً، وفيه صفحة لكل الاستراحات بمميزاتها، ويضغط على أي استراحة تطلع له نافذة فيها فيديوها على انستغرام وتفاصيلها، وفيه صفحة لجدول كل استراحة. تصميم كحلي ورمادي بشريط جانبي وبطاقات، أشبه بلوحة حجوزات أو تقويم إتاحة.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -94,6 +94,10 @@ main{position:relative;isolation:isolate;padding:28px clamp(16px,3vw,40px) 48px;
 .view{display:none;flex-direction:column;gap:22px}
 .view.on{display:flex;animation:in .35s cubic-bezier(.2,.7,.2,1)}
 
+.mseg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);box-shadow:var(--sh)}
+.mseg button{padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--mut)}
+.mseg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.pk .mseg{margin:4px 0 8px;box-shadow:none;background:var(--soft)}
 /* الرئيسية: وين بتقضي يومك */
 .wb{display:flex;flex-direction:column;gap:12px;background:linear-gradient(150deg,#1d3f8f,#0f2759);color:#fff;border-radius:22px;padding:18px;box-shadow:var(--sh)}
 .wb h3{font-size:20px;font-weight:800}
@@ -450,8 +454,9 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
   <main>
     <div class="wm" aria-hidden="true"><svg viewBox="310 372 695 270"></svg></div>
     <div class="top">
-      <div><h2 id="vt">توفر الاستراحات</h2><p id="vs">ديسمبر ٢٠٢٦ · اختر يوم وشوف المتوفر</p></div>
+      <div><h2 id="vt">توفر الاستراحات</h2><p id="vs"></p></div>
       <span class="today" id="today"></span>
+      <div id="mtop"></div>
     </div>
     <div class="kpis" id="kpis"></div>
 
@@ -469,7 +474,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
     <section class="view" id="vCal">
       <div class="split">
         <div class="card">
-          <div class="ch"><h3>ديسمبر ٢٠٢٦</h3><span class="hint">اضغط يوم، أو أكثر من يوم</span></div>
+          <div class="ch"><h3 id="calH"></h3><span class="hint">اضغط يوم، أو أكثر من يوم</span></div>
           <div class="grid" id="grid"></div>
           <div class="seg" id="filt">
             <button data-f="any" aria-pressed="true">أي فترة</button>
@@ -528,8 +533,16 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 <script src="/pools.js"></script>
 <script>
 {
-const Y=2026,M=12,FIRST=15,LAST=31,TODAY=(n=>n.getFullYear()===Y&&n.getMonth()===M-1?Math.min(LAST,Math.max(FIRST,n.getDate())):FIRST)(new Date());
+// الأشهر: الشهر الحالي والشهر الجاي، والزبون يتنقل بينهم
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const NOW=new Date(),TD={y:NOW.getFullYear(),m:NOW.getMonth()+1,d:NOW.getDate()};
+const mkOf=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const MONTHS=[0,1].map(k=>{const t=new Date(TD.y,TD.m-1+k,1);return {y:t.getFullYear(),m:t.getMonth()+1,mk:mkOf(t.getFullYear(),t.getMonth()+1)}});
+let MI=0,Y,M,MK,FIRST,LAST,TODAY,HOL=new Set();
 const pools=window.KAF_POOLS.filter(p=>!p.hide), none=window.KAF_NONE;
+for(const p of pools){p.ms=p.ms||(p.a&&Object.keys(p.a).length?{'2026-12':p.a}:{});}
+function setM(i){const o=MONTHS[i];MI=i;Y=o.y;M=o.m;MK=o.mk;LAST=new Date(Y,M,0).getDate();FIRST=(Y===TD.y&&M===TD.m)?TD.d:1;TODAY=FIRST;HOL=new Set((window.KAF_HOL||{})[MK]||[]);for(const p of pools)p.a=Object.assign({},p.ms[MK]||{});}
+setM(0);
 let act=pools.filter(p=>!p.e);
 
 // icons
@@ -543,7 +556,7 @@ document.querySelectorAll('.brand svg,.wm svg').forEach(s=>s.innerHTML=LOGO);
 const dows=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const st=(p,d)=>{const v=p.a[d]||'B';return p.one&&v!=='X'&&v!=='C'?'B':v};
 const NA=s=>s==='X'||s==='C'; // محجوز الفترتين أو مغلق
-const KC=window.KAF_COLORS,HOL=new Set(window.KAF_MONTH.hol||[]);
+const KC=window.KAF_COLORS;
 const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s;
 const ktxt=(k,one)=>one&&k==='X'?'محجوز':one&&k==='B'?'متاح':KC[k].t;
 const legend=(one,sm)=>`<div class="key${sm?' sm':''}">${(one?['B','X','C','H']:['B','M','S','X','C','H']).map(k=>`<span><i class="k-${k}"></i>${ktxt(k,one)}</span>`).join('')}</div>`;
@@ -559,6 +572,12 @@ const $=id=>document.getElementById(id);
 P.users='<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.2a4.8 4.8 0 0 1 6 4.8"/>';
 P.list='<path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="17.5" r="1"/>';
 P.fire='<path d="M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.5 2.6-5.6 3.8-8.5.9 1.9 2 2.9 3.2 3.4.2-2.3 1-4.4 2.7-6.4.6 3 4.3 5.5 4.3 11.5A6.5 6.5 0 0 1 12 21z"/>';
+// زر التنقل بين الشهرين
+function mseg(id){return `<div class="mseg" role="group" aria-label="الشهر">${MONTHS.map((o,i)=>`<button type="button" data-mi="${i}" aria-pressed="${i===MI}">${MN[o.m-1]} ${o.y}</button>`).join('')}</div>`}
+function goM(i){if(i===MI)return;setM(i);act=pools.filter(p=>!p.e);sel=new Set(MI===0?[TODAY]:[]);
+  $('calH').textContent=MN[M-1]+' '+Y;$('mtop').innerHTML=mseg();tabs();render();cards();
+  if($('dlg').open&&PK.i!=null){const p=pools[PK.i];PK.d=null;PK.per=null;PK.form=false;PK.done=null;for(let d=FIRST;d<=LAST;d++)if(!NA(st(p,d))){PK.d=d;break}renderPK()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(b){e.preventDefault();goM(+b.dataset.mi)}});
 function tabs(){
 $('tabHome').innerHTML=ic('home')+'الرئيسية';
 $('tabCal').innerHTML=ic('cal')+'التقويم<span class="cnt">'+act.length+'</span>';
@@ -567,10 +586,11 @@ $('tabReq').innerHTML=ic('list')+'طلباتي';
 $('tabPools').innerHTML=ic('grid')+'<span class="t">جداول الاستراحات</span><span class="ts">الجداول</span><span class="cnt">'+pools.length+'</span>';
 }
 tabs();
+$('calH').textContent=MN[M-1]+' '+Y;$('mtop').innerHTML=mseg();
 $('filt').children[1].innerHTML=ic('sun')+'صباح';
 $('filt').children[2].innerHTML=ic('moon')+'مساء';
 $('clear').innerHTML=ic('x')+'مسح الاختيار';
-$('today').innerHTML=ic('day')+'اليوم: '+dname(TODAY)+' '+TODAY+' ديسمبر';
+$('today').innerHTML=ic('day')+'اليوم: '+dows[NOW.getDay()]+' '+TD.d+' '+MN[TD.m-1];
 $('stopH').innerHTML=ic('pause')+'غير متاحة حالياً';
 
 function kpis(){
@@ -587,27 +607,27 @@ function grid(){
   const start=new Date(Y,M-1,1).getDay();
   let h=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x=>`<div class="dow">${x}</div>`).join('');
   h+='<div></div>'.repeat(start);
-  for(let d=1;d<=31;d++){
+  for(let d=1;d<=LAST;d++){
     const off=d<FIRST, wd=new Date(Y,M-1,d).getDay(), we=wd>=4;
     const n=off?0:act.filter(p=>fits(st(p,d),f)).length;
     const pct=off?0:Math.round(n/act.length*100);
-    h+=`<button class="day${we?' we':''}${HOL.has(d)&&!off?' hol':''}${sel.has(d)?' sel':''}${d===TODAY?' today':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${sel.has(d)}" aria-label="${d} ديسمبر${off?'':'، '+n+' متوفر'}"><b>${d}</b>${off?'':`<small>${n}<span class="w"> متوفر</span></small><span class="meter"><i style="width:${pct}%"></i></span>`}</button>`;
+    h+=`<button class="day${we?' we':''}${HOL.has(d)&&!off?' hol':''}${sel.has(d)?' sel':''}${d===TODAY?' today':''}" data-d="${d}" ${off?'disabled':''} aria-pressed="${sel.has(d)}" aria-label="${d} ${MN[M-1]}${off?'':'، '+n+' متوفر'}"><b>${d}</b>${off?'':`<small>${n}<span class="w"> متوفر</span></small><span class="meter"><i style="width:${pct}%"></i></span>`}</button>`;
   }
   $('grid').innerHTML=h;
 }
 function side(){
   const days=[...sel].sort((a,b)=>a-b);
-  $('selTitle').textContent=days.length?'المتوفر في '+(days.length===1?dname(days[0])+' '+days[0]+' ديسمبر':days.length+' أيام'):'اختر يوم';
+  $('selTitle').textContent=days.length?'المتوفر في '+(days.length===1?dname(days[0])+' '+days[0]+' '+MN[M-1]:days.length+' أيام'):'اختر يوم';
   $('selHint').textContent=f==='any'?'كل الفترات':f==='S'?'الفترة الصباحية':f==='M'?'الفترة المسائية':'الفترتين كاملة';
   $('list').innerHTML=days.map(d=>{
     const av=act.filter(p=>fits(st(p,d),f));
-    return `<div class="dblock"><h4>${dname(d)} ${d} ديسمبر<span>${av.length} متوفر</span></h4>${av.length?av.map(p=>{return `<button class="row" data-i="${pools.indexOf(p)}"><span class="nm"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</span><span class="chips">${label(st(p,d),p.one).map(chip).join('')}</span></button>`}).join(''):'<div class="empty">ما في شي متوفر بهالفترة</div>'}</div>`;
+    return `<div class="dblock"><h4>${dname(d)} ${d} ${MN[M-1]}<span>${av.length} متوفر</span></h4>${av.length?av.map(p=>{return `<button class="row" data-i="${pools.indexOf(p)}"><span class="nm"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</span><span class="chips">${label(st(p,d),p.one).map(chip).join('')}</span></button>`}).join(''):'<div class="empty">ما في شي متوفر بهالفترة</div>'}</div>`;
   }).join('');
 }
 function miniG(p){
   const start=new Date(Y,M-1,1).getDay();
   let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
-    for(let d=1;d<=31;d++){
+    for(let d=1;d<=LAST;d++){
       if(p.e){g+=`<div>${d}</div>`;continue}
       if(d<FIRST){g+=`<div class="x">${d}</div>`;continue}
       const v=vis(d,st(p,d));
@@ -651,8 +671,9 @@ function priceOf(p,d,per){
   if(p.dayRate){const [v,t]=p.dayRate[wd];return {v,t,ins:p.rate?.ins}}
   if(!p.rate)return null;
   const R=p.rate;
-  if(R.sp&&R.sp[d])return {v:R.sp[d][0],t:R.sp[d][1],ins:R.ins};
-  const hol=wd===5||(wd===4&&per==='M')||(wd===6&&per==='S');
+  const sp=R.sp&&R.sp[isoD(d)];
+  if(sp)return {v:sp[0],t:sp[1],ins:R.ins};
+  const hol=wd===5||(wd===4&&per!=='S')||(wd===6&&per!=='M')||HOL.has(d);
   return {v:hol?R.h:R.r,t:hol?'سعر الحجز للإجازة':'سعر الحجز لليوم العادي',ins:R.ins};
 }
 const PER={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
@@ -662,24 +683,24 @@ function renderPK(){
   if(p.e){$('pk').innerHTML=`<h4 class="hh">${ic('chat')}الحجز والاستفسار</h4><div class="soon">الجدول قريباً. تقدر تستفسر عن الأيام المتاحة على الواتساب.</div><div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;return}
   const start=new Date(Y,M-1,1).getDay();
   let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
-  for(let d=1;d<=31;d++){
+  for(let d=1;d<=LAST;d++){
     if(d<FIRST){g+=`<span class="x">${d}</span>`;continue}
     const s=st(p,d),v=vis(d,s);
-    g+=NA(s)?`<span class="k-${v}" title="${ktxt(v,p.one)}">${d}</span>`:`<button class="k-${v}${PK.d===d?' on':''}" data-pd="${d}" aria-pressed="${PK.d===d}" aria-label="${dname(d)} ${d} ديسمبر، ${ktxt(v,p.one)}">${d}</button>`;
+    g+=NA(s)?`<span class="k-${v}" title="${ktxt(v,p.one)}">${d}</span>`:`<button class="k-${v}${PK.d===d?' on':''}" data-pd="${d}" aria-pressed="${PK.d===d}" aria-label="${dname(d)} ${d} ${MN[M-1]}، ${ktxt(v,p.one)}">${d}</button>`;
   }
   let pers='';
   if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
-    pers=`<div class="pp"><h5>الفترات المتاحة يوم ${dname(PK.d)} ${PK.d}/12</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${PER[o]}</button>`).join('')}</div></div>`;}
+    pers=`<div class="pp"><h5>الفترات المتاحة يوم ${dname(PK.d)} ${PK.d}/${M}</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${PER[o]}</button>`).join('')}</div></div>`;}
   let acts='',pc='';
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
-    const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
+    const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     acts=PK.done?PK.done:`<div class="pa"><button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.</p>`);}
-  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
+  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4>${mseg('pkm')}<p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول '+MN[M-1]+'.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
 }
 // ===== طلب الحجز (يوصل لصاحب الاستراحة على تليجرام عن طريق كاف) =====
 const PERAR={S:'صباحية',M:'مسائية',A:'يوم كامل'};
-const isoD=d=>`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function isoD(d){return `${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
 function depOf(d,per){const wd=new Date(Y,M-1,d).getDay();return wd===5||(wd===4&&per!=='S')||(wd===6&&per!=='M')||HOL.has(d)?30:20}
 function bookForm(p,pr){
   return `<form class="bf" id="bf" novalidate>
@@ -743,11 +764,12 @@ $('filt').addEventListener('click',e=>{
   render();
 });
 $('clear').addEventListener('click',()=>{sel=new Set();render()});
-const V={home:['vHome','tabHome','وين نروح اليوم؟','استراحات ومخيمات البحرين في مكان واحد','#home'],req:['vReq','tabReq','طلباتي','طلبات الحجز اللي أرسلتها من هالجهاز','#requests'],cal:['vCal','tabCal','توفر الاستراحات','ديسمبر ٢٠٢٦ · اختر يوم وشوف المتوفر','#calendar'],all:['vAll','tabAll','البحث','ابحث برقم الاستراحة، أو فلتر حسب المنطقة والسعر والمميزات','#all'],fav:['vFav','tabFav','المفضلة','الاستراحات اللي عجبتك محفوظة هنا عشان ترجع لها بسهولة','#fav'],pools:['vPools','tabPools','جداول الاستراحات','جدول كل استراحة لشهر ديسمبر','#pools']};
+const V={home:['vHome','tabHome','وين نروح اليوم؟','استراحات ومخيمات البحرين في مكان واحد','#home'],req:['vReq','tabReq','طلباتي','طلبات الحجز اللي أرسلتها من هالجهاز','#requests'],cal:['vCal','tabCal','توفر الاستراحات','اختر الشهر واليوم، وشوف المتوفر','#calendar'],all:['vAll','tabAll','البحث','ابحث برقم الاستراحة، أو فلتر حسب المنطقة والسعر والمميزات','#all'],fav:['vFav','tabFav','المفضلة','الاستراحات اللي عجبتك محفوظة هنا عشان ترجع لها بسهولة','#fav'],pools:['vPools','tabPools','جداول الاستراحات','جدول كل استراحة، واختر الشهر من فوق','#pools']};
 function tab(k){
   for(const [x,[v,t]] of Object.entries(V)){$(v).classList.toggle('on',x===k);x===k?$(t).setAttribute('aria-current','page'):$(t).removeAttribute('aria-current')}
   $('vt').textContent=V[k][2];$('vs').textContent=V[k][3];
   $('kpis').style.display=k==='cal'?'':'none';
+  $('mtop').style.display=k==='cal'||k==='pools'?'':'none';
   if(k==='req')reqs();
 }
 for(const [k,[,t,,,h]] of Object.entries(V))$(t).addEventListener('click',()=>{tab(k);history.replaceState(null,'',h);window.scrollTo({top:0,behavior:'smooth'})});
@@ -820,8 +842,32 @@ document.addEventListener('click',e=>{
   const n=b.dataset.f;fav.has(n)?fav.delete(n):fav.add(n);saveFav();gal();
   const mh=$('dBody').querySelector('.hb');if(mh&&mh.dataset.f===n){const on=fav.has(n);mh.classList.toggle('on',on);mh.setAttribute('aria-pressed',on)}
 },true);
+// ===== أسعار صاحب الاستراحة (من لوحته) =====
+function tAr(v){if(!/^\d{1,2}:\d{2}$/.test(v||''))return '';let [h,m]=v.split(':').map(Number);const p=h===0?'منتصف الليل':h<12?'صباحاً':h===12?'ظهراً':h<17?'عصراً':'مساءً';const h12=h===0?12:h>12?h-12:h;return h12+(m?':'+String(m).padStart(2,'0'):'')+' '+p}
+function applyPrices(p,x){
+  const eff=o=>o&&(+o.o||+o.v)||null;
+  const r=eff(x.r),h=eff(x.h),sp=(x.sp||[]).filter(q=>eff(q));
+  if(r||h||sp.length){
+    p.dayRate=null;p.rate={r:r||h,h:h||r,ins:+x.ins||null,sp:{}};
+    for(const q of sp)p.rate.sp[q.d]=[eff(q),q.t||'سعر يوم خاص'];
+    p.off=[x.r,x.h,...sp].some(o=>o&&+o.o&&+o.o<+o.v)?1:0;
+    const L=[];
+    if(r)L.push(['الأيام العادية',r+' دينار']);
+    if(h)L.push(['الويكند والإجازات',h+' دينار']);
+    for(const q of sp){const [y,m,d]=q.d.split('-').map(Number);L.push([(q.t||'يوم خاص')+' ('+d+' '+MN[m-1]+')',eff(q)+' دينار'])}
+    if(+x.ins)L.push(['مبلغ التأمين',(+x.ins)+' دينار']);
+    p.prices=L;p.pr=null;
+  }
+  const tt=[],per=(n,a)=>a&&tAr(a[0])&&tAr(a[1])?n+': من '+tAr(a[0])+' إلى '+tAr(a[1]):'';
+  for(const [n,a] of [['الفترة الصباحية',x.tS],['الفترة المسائية',x.tM],['وقت الحجز',x.tA]]){const t=per(n,a);if(t)tt.push(t)}
+  if(x.note)tt.push(x.note);
+  if(tt.length)p.times=tt;
+}
 // ===== الرئيسية: قوائم أفقية =====
-function wkDays(){let d=TODAY;while(d<=LAST&&![4,5,6].includes(new Date(Y,M-1,d).getDay()))d++;const r=[];for(;d<=LAST&&[4,5,6].includes(new Date(Y,M-1,d).getDay());d++)r.push(d);return r}
+// أيام الويكند الجاي (من اليوم، حتى لو كان في الشهر الجاي)
+function wkDates(){const t=new Date(TD.y,TD.m-1,TD.d);while(![4,5,6].includes(t.getDay()))t.setDate(t.getDate()+1);const r=[];while([4,5,6].includes(t.getDay())){r.push(new Date(t));t.setDate(t.getDate()+1)}return r}
+const stAt=(p,t)=>{const v=(p.ms[mkOf(t.getFullYear(),t.getMonth()+1)]||{})[t.getDate()]||'B';return p.one&&v!=='X'&&v!=='C'?'B':v};
+function wkDays(){return wkDates().filter(t=>t.getMonth()+1===M&&t.getFullYear()===Y).map(t=>t.getDate())}
 function rcard(p,extra=''){
   const fp=fromP(p);
   return `<article class="rc" data-i="${pools.indexOf(p)}" tabindex="0" role="button" aria-label="تفاصيل ${esc(p.n)}">
@@ -829,11 +875,11 @@ function rcard(p,extra=''){
    <div class="rb"><h4>${esc(p.n)}</h4>${meta(p)}${extra}<div class="pz">${fp?`يبدأ من <b>${fp} دينار</b>`:'السعر عند الاستفسار'}</div></div></article>`;
 }
 function rails(){
-  const wk=wkDays(),out=[];
+  const wk=wkDates(),out=[];
   const sec=(t,sub,cards,more)=>cards.length?`<section class="rail"><div class="rh"><div><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}</div>${more?`<button data-more="${more}">عرض الكل</button>`:''}</div><div class="rs">${cards.join('')}</div></section>`:'';
   if(wk.length){
-    const free=act.map(p=>({p,ds:wk.filter(d=>!NA(st(p,d)))})).filter(x=>x.ds.length);
-    out.push(sec('متوفر هالويكند',wk.map(d=>dname(d)+' '+d).join(' · '),free.map(({p,ds})=>rcard(p,`<div class="wd">${ds.map(d=>`<i>${dname(d)}</i>`).join('')}</div>`)),'wk'));
+    const free=pools.filter(p=>!p.e).map(p=>({p,ds:wk.filter(t=>!NA(stAt(p,t)))})).filter(x=>x.ds.length);
+    out.push(sec('متوفر هالويكند',wk.map(t=>dows[t.getDay()]+' '+t.getDate()).join(' · '),free.map(({p,ds})=>rcard(p,`<div class="wd">${ds.map(t=>`<i>${dows[t.getDay()]}</i>`).join('')}</div>`)),'wk'));
   }
   out.push(sec('العروض','أسعار مخفّضة لفترة محدودة',pools.filter(p=>p.off).map(p=>rcard(p)),''));
   out.push(sec('فيها ألعاب','مناسبة للعائلات والأطفال',pools.filter(p=>(p.f||[]).includes('ألعاب')).map(p=>rcard(p)),'games'));
@@ -844,17 +890,18 @@ $('vHome').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'),m=e.target.closest('[data-more]');
   if(g){tab(g.dataset.go);history.replaceState(null,'',V[g.dataset.go][4]);scrollTo({top:0,behavior:'smooth'})}
   else if(m){const k=m.dataset.more;
-    if(k==='wk'){sel=new Set(wkDays());render();tab('cal');history.replaceState(null,'',V.cal[4])}
+    if(k==='wk'){const w=wkDates();const i=MONTHS.findIndex(o=>o.m===w[0].getMonth()+1&&o.y===w[0].getFullYear());if(i>=0)goM(i);sel=new Set(wkDays());render();tab('cal');history.replaceState(null,'',V.cal[4])}
     else if(k==='games'){FL.f=new Set(['ألعاب']);flt();gal();tab('all');history.replaceState(null,'',V.all[4])}
     scrollTo({top:0,behavior:'smooth'})}
 });
 // وين بتقضي يومك: التاريخ + عدد الأشخاص
-{
-  let o='';for(let d=TODAY;d<=LAST;d++)o+=`<option value="${d}">${dname(d)} ${d} ديسمبر</option>`;
+function wbOpts(){
+  let o='';MONTHS.forEach((m,i)=>{const L=new Date(m.y,m.m,0).getDate(),F=i===0?TD.d:1;o+=`<optgroup label="${MN[m.m-1]} ${m.y}">`;for(let d=F;d<=L;d++)o+=`<option value="${i}:${d}">${dows[new Date(m.y,m.m-1,d).getDay()]} ${d} ${MN[m.m-1]}</option>`;o+='</optgroup>'});
   $('wbD').innerHTML=o;
 }
+wbOpts();
 function wbFind(){
-  const d=+$('wbD').value,n=+$('wbN').value||0;
+  const [mi,dd]=$('wbD').value.split(':').map(Number),n=+$('wbN').value||0;goM(mi);const d=dd;
   const list=act.filter(p=>!NA(st(p,d))&&(!n||!p.mx||p.mx>=n));
   const per=(p)=>{const s=st(p,d);return label(s,p.one)};
   $('wbR').hidden=false;
@@ -882,16 +929,16 @@ $('pkey').innerHTML=legend(0)+'<p class="knote"><i></i>الجدول قريباً
 render();cards();gal();
 // الجداول المباشرة: كل صاحب استراحة يحدّث جدوله من لوحته، والموقع يقرأها هنا
 {
-  const MK=Y+'-'+String(M).padStart(2,'0');
-  const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   fetch('/api/schedules',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||!d.pools)return;let ch=0;
     for(const p of pools){const s=d.pools[p.id];if(!s)continue;ch=1;
-      p.a=Object.assign({},(s.months||{})[MK]||{});
+      p.ms=Object.assign({},s.months||{});p.a=Object.assign({},p.ms[MK]||{});
+      if(s.prices)applyPrices(p,s.prices);
       if(s.u){const t=new Date(s.u);if(!isNaN(t))p.u=t.getDate()+' '+MN[t.getMonth()]}
       if(p.e)p.e=0;}
     if(!ch)return;
     act=pools.filter(p=>!p.e);tabs();render();cards();gal();rails();
+    {const o=$('wbD').value;wbOpts();$('wbD').value=o}
     if($('dlg').open&&PK.i!=null)renderPK();
   }).catch(()=>{});
 }
