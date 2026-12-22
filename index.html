@@ -94,10 +94,20 @@ main{position:relative;isolation:isolate;padding:28px clamp(16px,3vw,40px) 48px;
 .view{display:none;flex-direction:column;gap:22px}
 .view.on{display:flex;animation:in .35s cubic-bezier(.2,.7,.2,1)}
 
+/* الرئيسية: وين بتقضي يومك */
+.wb{display:flex;flex-direction:column;gap:12px;background:linear-gradient(150deg,#1d3f8f,#0f2759);color:#fff;border-radius:22px;padding:18px;box-shadow:var(--sh)}
+.wb h3{font-size:20px;font-weight:800}
+.wf{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.wf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#c9d6f3}
+.wf select,.wf input{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:0;border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+.wb .btn.pri,.wb .btn.pri:hover{background:#fff;color:var(--navy);box-shadow:none;min-height:50px;font-size:17px;font-weight:800}
+#wbR{display:flex;flex-direction:column;gap:12px}
+#wbR[hidden]{display:none}
+.wbh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wbh h3{font-size:18px;color:var(--navy)}
+.wbh button{font-weight:700;color:var(--royal);font-size:14px}
+.rc .pp2{display:flex;flex-wrap:wrap;gap:4px}.rc .pp2 i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--navy);font-weight:600}
 /* الرئيسية: قوائم أفقية */
-.hsrch{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px 16px;color:var(--mut);font-size:16px;text-align:start;border:2px solid transparent}
-.hsrch:hover{border-color:var(--royal)}
-.hsrch svg.i{color:var(--royal)}
 .qk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .qk button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;background:var(--card);box-shadow:var(--sh);font-weight:700;color:var(--navy);text-align:start}
 .qk button svg.i{width:22px;height:22px;flex:none;color:var(--royal)}
@@ -446,7 +456,12 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
     <div class="kpis" id="kpis"></div>
 
     <section class="view on" id="vHome">
-      <button class="hsrch" id="goSearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>ابحث أو فلتر حسب المنطقة والسعر والمميزات</button>
+      <form class="wb" id="wb">
+        <h3>وين بتقضي يومك؟</h3>
+        <div class="wf"><label>التاريخ<select id="wbD"></select></label><label>عدد الأشخاص<input id="wbN" type="number" min="1" max="300" inputmode="numeric" placeholder="مثلاً 10"></label></div>
+        <button class="btn pri" id="wbGo">شوف المتوفر</button>
+      </form>
+      <div id="wbR" hidden></div>
       <div class="qk" id="qk"></div>
       <div id="rails"></div>
     </section>
@@ -833,7 +848,24 @@ $('vHome').addEventListener('click',e=>{
     else if(k==='games'){FL.f=new Set(['ألعاب']);flt();gal();tab('all');history.replaceState(null,'',V.all[4])}
     scrollTo({top:0,behavior:'smooth'})}
 });
-$('goSearch').addEventListener('click',()=>{tab('all');history.replaceState(null,'',V.all[4]);scrollTo({top:0});setTimeout(()=>$('q').focus(),80)});
+// وين بتقضي يومك: التاريخ + عدد الأشخاص
+{
+  let o='';for(let d=TODAY;d<=LAST;d++)o+=`<option value="${d}">${dname(d)} ${d} ديسمبر</option>`;
+  $('wbD').innerHTML=o;
+}
+function wbFind(){
+  const d=+$('wbD').value,n=+$('wbN').value||0;
+  const list=act.filter(p=>!NA(st(p,d))&&(!n||!p.mx||p.mx>=n));
+  const per=(p)=>{const s=st(p,d);return label(s,p.one)};
+  $('wbR').hidden=false;
+  $('wbR').innerHTML=`<div class="wbh"><h3>${list.length?`${list.length} متوفر يوم ${dname(d)} ${d}`:'ما فيه متوفر'}${n?` · ${n} أشخاص`:''}</h3><button id="wbX">إخفاء</button></div>`+
+   (list.length?`<div class="gal">${list.map(p=>rcard(p,`<div class="pp2">${per(p).map(t=>`<i>${t}</i>`).join('')}</div>`)).join('')}</div>`
+   :`<div class="none">${ic('search')}<b>ما لقينا استراحة متوفرة بهالمواصفات</b><span>جرّب يوم ثاني، أو قلل عدد الأشخاص.</span></div>`);
+  sel=new Set([d]);render();
+  $('wbR').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('wb').addEventListener('submit',e=>{e.preventDefault();wbFind()});
+$('vHome').addEventListener('click',e=>{if(e.target.id==='wbX'){$('wbR').hidden=true}});
 document.addEventListener('keydown',e=>{const t=e.target.closest('.rc[data-i]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(+t.dataset.i)}});
 document.addEventListener('click',e=>{const t=e.target.closest('.rc[data-i]');if(t&&!e.target.closest('.hb'))openP(+t.dataset.i)});
 // ===== طلباتي =====
