@@ -1,5 +1,5 @@
 // صاحب الاستراحة: يقرأ ويعدّل جدول استراحته هو بس، وأرقامه
-import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, cleanSources, body } from "../lib/core.mjs";
+import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, cleanSources, cleanPrices, body } from "../lib/core.mjs";
 
 export default async (req) => {
   const tok = await verify(req);
@@ -10,11 +10,13 @@ export default async (req) => {
   if (!acct || acct.pool !== tok.pool || (acct.tv || 0) !== tok.tv) return fail("انتهى الدخول، سجّل من جديد", 401);
   const key = "sched/" + acct.pool; // الاستراحة تيي من الحساب نفسه، مو من الطلب
   const bkey = "book/" + acct.pool; // تفاصيل الحجوزات: خاصة، ما تطلع في /api/schedules أبداً
+  const pkey = "price/" + acct.pool; // الأسعار: عامة، تطلع للزبائن في /api/schedules
 
   if (req.method === "GET") {
     const s = (await st.get(key, { type: "json" })) || null;
     const bk = (await st.get(bkey, { type: "json" })) || { months: {} };
-    return json({ username: tok.u, pool: acct.pool, sched: s, bookings: bk.months || {}, phones: acct.phones || [], label: acct.label || "", sources: acct.sources || [] });
+    const pr = (await st.get(pkey, { type: "json" })) || null;
+    return json({ username: tok.u, pool: acct.pool, sched: s, prices: pr, bookings: bk.months || {}, phones: acct.phones || [], label: acct.label || "", sources: acct.sources || [] });
   }
 
   if (req.method === "PUT") {
@@ -36,6 +38,19 @@ export default async (req) => {
       const nextB = { months: { ...cur.months, ...bk }, u: new Date().toISOString() };
       await st.setJSON(bkey, nextB);
       res.bookings = nextB.months;
+    }
+    if (b.prices !== undefined) {
+      const pr = cleanPrices(b.prices);
+      if (!pr) return fail("الأسعار فيها خطأ");
+      const next = { ...pr, u: new Date().toISOString(), by: tok.u };
+      await st.setJSON(pkey, next);
+      res.prices = next;
+      // تنبيه لكاف على تليجرام إن صاحب الاستراحة غيّر أسعاره
+      fetch("https://hqjggytrwldwnamufqzs.supabase.co/functions/v1/notify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pool: acct.pool, site: new URL(req.url).origin }),
+      }).catch(() => {});
     }
     // اسم خاص يختاره صاحب الاستراحة: يطلع بس في صورة الجدول اللي يرسلها، مو في الموقع
     const acctNext = { ...acct };

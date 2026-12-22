@@ -186,3 +186,22 @@ textarea.inp{resize:vertical;min-height:64px}
 .clr .chips button[aria-pressed=true]{border-color:#14161c;color:#14161c;background:var(--card)}
 .bkl li.cld{background:#14161c;color:#fff}
 .bkl li.cld .dt{background:rgba(255,255,255,.12)}.bkl li.cld .dt b{color:#fff}.bkl li.cld .dt small,.bkl li.cld .bi small{color:#c3c8d4}
+/* الأشهر */
+.mseg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft)}
+.mseg button{padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--mut)}
+.mseg button[aria-pressed=true]{background:var(--navy,#0f2759);color:#fff}
+/* أسعاري */
+.prt{font-size:17px;margin:20px 0 4px}
+.prg{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.prh,.prr{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;align-items:center}
+.prh b{font-size:12px;color:var(--mut);font-weight:600}
+.prr>span:first-child{font-weight:700;font-size:14px}
+.prr.one{grid-template-columns:1.1fr 2fr}
+.spl{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.spr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:14px;background:var(--soft);align-items:center}
+.spr .btn{justify-self:start}
+.tmr{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:10px}
+.tmr>span{grid-column:1/-1;font-weight:700;font-size:14px}
+.tmr .inp{min-width:0;width:100%}
+.tmr label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mut)}
+.okm.dirty{background:#fdecec;color:#b3261e}
