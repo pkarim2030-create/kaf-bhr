@@ -285,6 +285,25 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .per.am{background:var(--am);color:var(--amink)}.per.pm,.per.ok{background:var(--soft);color:var(--acc)}
 .per.on{border-color:var(--royal);box-shadow:0 8px 18px -10px rgba(15,39,89,.7)}
 .per.pm.on{background:var(--pm);color:var(--pmink)}
+.bf{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);animation:in .3s}
+.bf h5{margin:0;font-size:15px;color:var(--ink)}
+.bf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.bf input,.bf textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+.bf input:focus,.bf textarea:focus{outline:none;border-color:var(--royal)}
+.bf .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bf .note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut)}
+.bf .note svg.i{flex:none;width:18px;height:18px}
+.bf .dep{font-size:14px;color:var(--ink)}
+.bf .ferr{color:#c62828;font-size:14px;font-weight:600}
+.bf .ferr:empty{display:none}
+.bf .btn{min-height:54px;font-size:17px;font-weight:800}
+.done{text-align:center;padding:18px 6px;animation:in .3s}
+.done .dk{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#e7f6ec;color:#1b7a3a}
+.done .dk svg.i{width:30px;height:30px}
+.done h4{font-size:20px;margin:10px 0 4px;color:var(--ink)}
+.done p{margin:4px 0;color:var(--mut);font-size:14px}
+.done ol{text-align:right;margin:12px auto;max-width:330px;padding-inline-start:20px;color:var(--ink);font-size:14px;line-height:1.9}
+.done .btn{margin-top:8px;text-decoration:none}
 .pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;animation:in .3s}
 .pa .btn{min-height:58px;font-size:17px;padding-inline:10px;font-weight:800;border-radius:16px}
 .pa .btn svg.i{width:22px;height:22px}
@@ -434,6 +453,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
   <a class="vid" id="dVid" target="_blank" rel="noopener"></a>
   <div class="db" id="dBody"></div>
 </dialog>
+<script>const KAF={url:'https://hqjggytrwldwnamufqzs.supabase.co',anon:'sb_publishable_AfmH_rN0B1_0TXz44-JpwA_f6iOW28W'};</script>
 <script src="/pools.js"></script>
 <script>
 {
@@ -578,13 +598,54 @@ function renderPK(){
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/12/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
-    acts=`<div class="pa"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، أبي أحجز '+info)}">${ic('chat')}للحجز</a><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div><p class="pnote">بيفتح لك الواتساب والرسالة جاهزة فيها اليوم والفترة.</p>`;}
+    acts=PK.done?PK.done:`<div class="pa"><button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.</p>`);}
   $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4><p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول ديسمبر.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
 }
+// ===== طلب الحجز (يوصل لصاحب الاستراحة على تليجرام عن طريق كاف) =====
+const PERAR={S:'صباحية',M:'مسائية',A:'يوم كامل'};
+const isoD=d=>`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function depOf(d,per){const wd=new Date(Y,M-1,d).getDay();return wd===5||(wd===4&&per!=='S')||(wd===6&&per!=='M')||HOL.has(d)?30:20}
+function bookForm(p,pr){
+  return `<form class="bf" id="bf" novalidate>
+   <h5>${ic('ok')}بياناتك للحجز</h5>
+   <div class="two2"><label>الاسم<input id="bfName" name="customer_name" required maxlength="80" autocomplete="name"></label>
+   <label>رقم الجوال<input name="customer_phone" required inputmode="tel" dir="ltr" placeholder="3XXXXXXX" autocomplete="tel"></label></div>
+   <label>عدد الأشخاص<input name="people" type="number" min="1" max="300" inputmode="numeric" placeholder="مثلاً 10"></label>
+   <label>ملاحظات (اختياري)<textarea name="notes" maxlength="500" rows="2" placeholder="أي شي تبي صاحب الاستراحة يعرفه"></textarea></label>
+   <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+   <div class="dep">${ic('tag')} المقدم لتأكيد الحجز: <b>${depOf(PK.d,PK.per)} دينار</b>، تدفعه بعد موافقة صاحب الاستراحة.</div>
+   <div class="note">${ic('info')}<span>رقمك يوصل لكاف بس. صاحب الاستراحة ما يشوفه قبل ما يتأكد الحجز.</span></div>
+   <div class="ferr" id="ferr" role="alert"></div>
+   <button class="btn pri" id="bfSend">${ic('ok')}إرسال طلب الحجز</button>
+  </form>`;
+}
+$('dBody').addEventListener('submit',async e=>{
+  if(e.target.id!=='bf')return;e.preventDefault();
+  const p=pools[PK.i],f=new FormData(e.target),btn=$('bfSend'),err=$('ferr');err.textContent='';
+  const pr=priceOf(p,PK.d,PK.per);
+  const body={rest_house_id:p.id,booking_date:isoD(PK.d),period:PERAR[PK.per],people:+f.get('people')||null,customer_name:String(f.get('customer_name')||'').trim(),customer_phone:String(f.get('customer_phone')||'').trim(),notes:String(f.get('notes')||'').trim(),price:pr?.v||null,website:f.get('website')};
+  if(body.customer_name.length<2){err.textContent='اكتب اسمك';return}
+  if(body.customer_phone.replace(/\D/g,'').length<8){err.textContent='اكتب رقم جوال صحيح';return}
+  btn.disabled=true;btn.textContent='جاري الإرسال…';
+  try{
+    const r=await fetch(KAF.url+'/functions/v1/request',{method:'POST',headers:{'Content-Type':'application/json',apikey:KAF.anon},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'صار خطأ، حاول مرة ثانية');
+    const link=`/track.html?id=${j.id}&t=${j.token}`;
+    try{const L=JSON.parse(localStorage.getItem('kafReqs')||'[]');L.unshift({id:j.id,t:j.token,n:p.n,d:body.booking_date});localStorage.setItem('kafReqs',JSON.stringify(L.slice(0,20)))}catch{}
+    PK.form=false;
+    PK.done=`<div class="done"><span class="dk">${ic('ok')}</span><h4>وصلنا طلبك #${esc(j.id)}</h4><p>${esc(p.n)} · ${dname(PK.d)} ${PK.d}/${M} · ${esc(body.period)}</p>
+      <ol><li>ننتظر موافقة صاحب الاستراحة</li><li>نرسل لك على الواتساب طريقة دفع المقدم</li><li>بعد الدفع يوصلك تأكيد الحجز</li></ol>
+      <a class="btn pri" href="${link}">${ic('clock')}تابع حالة طلبك</a><p class="pnote">احفظ هالرابط، أو ارجع له من نفس الجهاز.</p></div>`;
+    renderPK();$('pk').querySelector('.done')?.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(x){err.textContent=x.message;btn.disabled=false;btn.innerHTML=ic('ok')+'إرسال طلب الحجز'}
+});
 $('dBody').addEventListener('click',e=>{
   const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),g=e.target.closest('#goPk');
-  if(d){PK.d=+d.dataset.pd;PK.per=null;renderPK();$('pk').querySelector('.pp')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
-  else if(r){PK.per=r.dataset.per;renderPK();$('pk').querySelector('.pa')?.scrollIntoView({behavior:'smooth',block:'center'})}
+  const bk=e.target.closest('[data-book]');
+  if(bk){PK.form=!PK.form;renderPK();if(PK.form)setTimeout(()=>{$('bf')?.scrollIntoView({behavior:'smooth',block:'center'});$('bfName')?.focus({preventScroll:true})},50);return}
+  if(d){PK.d=+d.dataset.pd;PK.per=null;PK.form=false;PK.done=null;renderPK();$('pk').querySelector('.pp')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(r){PK.per=r.dataset.per;PK.form=false;PK.done=null;renderPK();$('pk').querySelector('.pa')?.scrollIntoView({behavior:'smooth',block:'center'})}
   else if(g){e.preventDefault();$('pk').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 $('dClose').innerHTML=ic('x');

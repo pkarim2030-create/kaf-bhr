@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>طلبات الحجز · كاف البحرين</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{color-scheme:light;--navy:#0f2759;--royal:#2b4a9b;--bg:#f3f5fa;--ink:#0f1c38;--mut:#66708a;--line:#e3e8f2;--soft:#eef2fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;margin:0}
+button,input,textarea,select{font:inherit}
+header{background:linear-gradient(150deg,#1d3f8f,#0f2759);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px}header small{color:#c3cde6}
+main{max-width:1200px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(15,39,89,.06),0 8px 24px -12px rgba(15,39,89,.18)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{border:0;padding:8px 16px;border-radius:999px;background:#fff;font-weight:600;cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+table{width:100%;border-collapse:collapse}th{text-align:right;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.s-pending{background:#fbeede;color:#b4570f}.s-approved{background:#e8f1ff;color:var(--royal)}.s-paid{background:#e3f4ea;color:#1f7a4d}.s-rejected,.s-cancelled{background:#fbe5e4;color:#a3302c}
+.b{border:0;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;background:var(--soft);color:var(--ink);text-decoration:none;display:inline-block;margin:2px}
+.b.p{background:var(--navy);color:#fff}.b.ok{background:#1f7a4d;color:#fff}.b.no{background:#fff;border:1.5px solid #f0c4c2;color:#a3302c}
+.mut{color:var(--mut);font-size:13px}
+input.f,textarea.f{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+.login{max-width:420px;margin:40px auto;display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+@media(max-width:800px){table,thead,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:2px solid var(--line);padding:8px 0}td{border:0;padding:4px 6px}td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:12px}}
+</style></head><body>
+<header><div><h1>لوحة كاف البحرين</h1><small id="who"></small></div><button class="b" id="out" hidden>تسجيل خروج</button></header>
+<main id="app"></main><div id="toast"></div>
+<script>
+const KAF={url:'https://hqjggytrwldwnamufqzs.supabase.co',anon:'sb_publishable_AfmH_rN0B1_0TXz44-JpwA_f6iOW28W',site:location.origin}; // نفس إعدادات الموقع، وsite = رابط موقعك
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)};
+const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],mon=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const arD=iso=>{const[y,m,d]=iso.split('-').map(Number);return days[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+' '+d+' '+mon[m-1]};
+const ST={pending:'بانتظار صاحب الاستراحة',approved:'موافق · بانتظار الدفع',paid:'مؤكد ومدفوع',rejected:'مرفوض',cancelled:'ملغي'};
+const wa=(phone,text)=>{let n=String(phone).replace(/\D/g,'');if(n.length===8)n='973'+n;return `https://wa.me/${n}?text=${encodeURIComponent(text)}`};
+const pref=()=>{try{return localStorage.getItem('kafPay')||''}catch{return ''}};
+if(!KAF.url){$('app').innerHTML='<div class="card">عبّ إعدادات KAF في أول الملف.</div>';throw 0}
+const sb=supabase.createClient(KAF.url,KAF.anon);
+let tab='pending',R=[],H=[];
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){return loginView()}
+  $('who').textContent=session.user.email;$('out').hidden=false;$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  await load();
+  sb.channel('req').on('postgres_changes',{event:'*',schema:'public',table:'requests'},load).subscribe();
+}
+function loginView(){
+  $('app').innerHTML=`<div class="card login"><h2>تسجيل الدخول</h2><p class="mut">اكتب إيميلك، ويوصلك رابط دخول.</p><input class="f" id="em" type="email" placeholder="you@example.com" dir="ltr"><button class="b p" id="go">أرسل رابط الدخول</button><div id="lm" class="mut"></div></div>`;
+  $('go').onclick=async()=>{const email=$('em').value.trim();if(!email)return;
+    const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0],shouldCreateUser:false}});
+    $('lm').textContent=error?('خطأ: '+error.message):'أرسلنا لك رابط الدخول على الإيميل.'};
+}
+async function load(){
+  const [a,b]=await Promise.all([
+    sb.from('requests').select('*, rest_houses(name, owner_phone, telegram_chat_id)').order('created_at',{ascending:false}).limit(300),
+    sb.from('rest_houses').select('*').order('id')]);
+  if(a.error){$('app').innerHTML=`<div class="card">ما عندك صلاحية، أو صار خطأ: ${esc(a.error.message)}</div>`;return}
+  R=a.data;H=b.data||[];render();
+}
+function render(){
+  const c=s=>R.filter(r=>r.status===s).length;
+  const T=[['pending','بانتظار صاحب الاستراحة ('+c('pending')+')'],['approved','بانتظار الدفع ('+c('approved')+')'],['paid','مؤكد ('+c('paid')+')'],['closed','مرفوض/ملغي'],['all','الكل'],['houses','الاستراحات'],['settings','الإعدادات']];
+  let h=`<div class="tabs">${T.map(([k,t])=>`<button data-t="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if(tab==='houses')h+=houses();else if(tab==='settings')h+=settings();else h+=list();
+  $('app').innerHTML=h;
+}
+function msgs(r){
+  const n=r.rest_houses?.name||'',dt=arD(r.booking_date)+' ('+r.period+')';
+  return{
+    pay:`السلام عليكم ${r.customer_name} 👋\nتمت الموافقة على طلبك #${r.id} لحجز ${n} يوم ${dt} ✅\n\nالمقدم المطلوب: ${r.deposit?+r.deposit+' د.ب':'—'}\n${pref()||'(اكتب رابط الدفع أو الآيبان من تبويب الإعدادات)'}\n\nبعد التحويل أرسل لنا صورة الإيصال، ونأكد لك الحجز.${r.price?`\nالسعر الكلي ${+r.price} د.ب، والمتبقي يندفع عند الوصول.`:''}\n\nكاف البحرين`,
+    ok:`تم تأكيد حجزك #${r.id} ✅\n${n} · ${dt}\n${r.rest_houses?.owner_phone?'رقم صاحب الاستراحة: '+r.rest_houses.owner_phone+'\n':''}\nتذكير: صوّر المكان عند الدخول وقبل الخروج عشان تحفظ حقك.\nنتمنى لك وقت ممتع 🌴\nكاف البحرين`,
+    no:`السلام عليكم ${r.customer_name}\nنعتذر، ${n} ما تقدر تستقبل طلبك #${r.id} يوم ${dt}${r.reject_reason?' ('+r.reject_reason+')':''}.\nتقدر تشوف الاستراحات المتوفرة في نفس اليوم هني: ${KAF.site||''}\nكاف البحرين`};
+}
+function list(){
+  const L=tab==='all'?R:tab==='closed'?R.filter(r=>r.status==='rejected'||r.status==='cancelled'):R.filter(r=>r.status===tab);
+  if(!L.length)return '<div class="card mut">ما في طلبات هني.</div>';
+  return `<div class="card"><table><thead><tr><th>الطلب</th><th>الاستراحة</th><th>الموعد</th><th>الزبون</th><th>السعر / المقدم</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${L.map(r=>{
+    const m=msgs(r);let act='';
+    if(r.status==='pending')act=`<button class="b" data-a="remind" data-id="${r.id}">تذكير صاحب الاستراحة</button>${r.rest_houses?.telegram_chat_id?'':'<div class="mut">⚠️ صاحب الاستراحة مو مربوط بالبوت</div>'}`;
+    if(r.status==='approved')act=`<a class="b p" target="_blank" rel="noopener" href="${wa(r.customer_phone,m.pay)}">إرسال رابط الدفع / الآيبان</a><button class="b ok" data-a="paid" data-id="${r.id}">تم الدفع</button>`;
+    if(r.status==='paid')act=`<a class="b" target="_blank" rel="noopener" href="${wa(r.customer_phone,m.ok)}">إرسال التأكيد للزبون</a>`;
+    if(r.status==='rejected')act=`<a class="b" target="_blank" rel="noopener" href="${wa(r.customer_phone,m.no)}">إبلاغ الزبون</a>`;
+    if(['pending','approved','paid'].includes(r.status))act+=`<button class="b no" data-a="cancel" data-id="${r.id}">إلغاء</button>`;
+    return `<tr><td data-l="الطلب">#${r.id}<div class="mut">${new Date(r.created_at).toLocaleString('ar-BH',{dateStyle:'short',timeStyle:'short'})}</div></td><td data-l="الاستراحة">${esc(r.rest_houses?.name)}</td><td data-l="الموعد">${esc(arD(r.booking_date))}<div class="mut">${esc(r.period)}${r.people?' · '+esc(r.people)+' أشخاص':''}</div>${r.notes?`<div class="mut">📝 ${esc(r.notes)}</div>`:''}</td><td data-l="الزبون">${esc(r.customer_name)}<div class="mut" dir="ltr" style="text-align:right">${esc(r.customer_phone)}</div></td><td data-l="السعر / المقدم">${r.price?esc(+r.price):'—'} / ${r.deposit?esc(+r.deposit):'—'} د.ب</td><td data-l="الحالة"><span class="pill s-${r.status}">${ST[r.status]}</span>${r.reject_reason?`<div class="mut">${esc(r.reject_reason)}</div>`:''}</td><td data-l="الإجراء">${act}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function houses(){
+  return `<div class="card"><p class="mut">عدّل العربون ومعلومات صاحب كل استراحة، وأرسل له رابط ربط البوت على الواتساب.</p><table><thead><tr><th>الاستراحة</th><th>صاحب الاستراحة</th><th>رقمه</th><th>العربون (د.ب)</th><th>البوت</th><th></th></tr></thead><tbody>${H.map(x=>`<tr data-h="${esc(x.id)}"><td data-l="الاستراحة">${esc(x.name)}</td><td data-l="صاحبها"><input class="f" name="owner_name" value="${esc(x.owner_name)}"></td><td data-l="رقمه"><input class="f" name="owner_phone" dir="ltr" value="${esc(x.owner_phone)}"></td><td data-l="العربون"><input class="f" name="deposit" type="number" step="0.5" value="${esc(x.deposit)}"></td><td data-l="البوت">${x.telegram_chat_id?'<span class="pill s-paid">مربوط</span>':'<span class="pill s-pending">مو مربوط</span>'}</td><td><button class="b p" data-save="${esc(x.id)}">حفظ</button><button class="b" data-link="${esc(x.id)}">رابط ربط البوت</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function settings(){
+  return `<div class="card" style="display:flex;flex-direction:column;gap:10px;max-width:640px"><h3>طريقة الدفع</h3><p class="mut">النص اللي ينضاف لرسالة الدفع للزبون (الآيبان أو رابط الدفع). ينحفظ في هالجهاز بس.</p><textarea class="f" id="pay" rows="4" placeholder="مثلاً: الآيبان: BH00 XXXX ... باسم كاف البحرين">${esc(pref())}</textarea><button class="b p" id="savePay" style="align-self:flex-start">حفظ</button></div>`;
+}
+async function fn(body){
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(KAF.url+'/functions/v1/admin',{method:'POST',headers:{'Content-Type':'application/json',apikey:KAF.anon,Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');return j;
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;render();return}
+  const a=e.target.closest('[data-a]');
+  if(a){const id=+a.dataset.id,act=a.dataset.a;
+    if(act==='cancel'&&!confirm('تبي تلغي طلب #'+id+'؟ بيوصل إشعار لصاحب الاستراحة.'))return;
+    if(act==='paid'&&!confirm('تأكدت إن المقدم وصل لطلب #'+id+'؟ بيوصل لصاحب الاستراحة إشعار فيه المبلغ ومعلومات الزبون.'))return;
+    a.disabled=true;try{await fn({action:act,id});toast(act==='paid'?'تم، وصل الإشعار لصاحب الاستراحة':act==='remind'?'تم إرسال التذكير':'تم');await load()}catch(x){toast(x.message);a.disabled=false}return}
+  const sv=e.target.closest('[data-save]');
+  if(sv){const tr=sv.closest('tr'),g=n=>tr.querySelector(`[name=${n}]`).value.trim();
+    const {error}=await sb.from('rest_houses').update({owner_name:g('owner_name')||null,owner_phone:g('owner_phone')||null,deposit:g('deposit')?+g('deposit'):null}).eq('id',sv.dataset.save);
+    toast(error?'خطأ: '+error.message:'تم الحفظ');if(!error)load();return}
+  const lk=e.target.closest('[data-link]');
+  if(lk){try{const j=await fn({action:'link',rest_house_id:lk.dataset.link});const x=H.find(h=>h.id===lk.dataset.link);
+    const text=`السلام عليكم، هذا رابط ربط ${j.name} ببوت كاف البحرين على تيليجرام. افتحه واضغط Start، وبتوصلك طلبات الحجز وترد عليها بضغطة زر:\n${j.url}`;
+    if(x?.owner_phone)window.open(wa(x.owner_phone,text),'_blank');else{await navigator.clipboard.writeText(text);toast('نسخت الرابط، أرسله لصاحب الاستراحة')}}catch(x){toast(x.message)}return}
+  if(e.target.id==='savePay'){try{localStorage.setItem('kafPay',$('pay').value)}catch{}toast('تم الحفظ')}
+});
+boot();
+</script></body></html>

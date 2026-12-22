@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة طلب الحجز · كاف البحرين</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0f2759;--royal:#2b4a9b;--bg:#f3f5fa;--ink:#0f1c38;--mut:#66708a;--line:#e3e8f2;--soft:#eef2fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1,h2,b.n{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif}
+header{background:linear-gradient(150deg,#1d3f8f,#0f2759);color:#fff;padding:22px 20px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;color:#c3cde6;font-size:14px}
+main{max-width:560px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(15,39,89,.06),0 8px 24px -12px rgba(15,39,89,.18)}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span{color:var(--mut)}
+.st{display:flex;flex-direction:column;gap:12px}.st div{display:flex;gap:12px;align-items:center}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;background:var(--soft);color:var(--mut)}
+.dot.on{background:#1f7a4d;color:#fff}.dot.now{background:var(--navy);color:#fff}.dot.x{background:#a3302c;color:#fff}
+.msg{background:#e8f1ff;color:var(--royal);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px}
+.err{color:#a3302c;font-weight:600}a.back{color:var(--royal);font-weight:700;text-decoration:none}
+</style></head><body>
+<header><h1>متابعة طلب الحجز</h1><p>كاف البحرين</p></header>
+<main id="m"><div class="card">جاري التحميل…</div></main>
+<script>
+const KAF={url:'https://hqjggytrwldwnamufqzs.supabase.co',anon:'sb_publishable_AfmH_rN0B1_0TXz44-JpwA_f6iOW28W'}; // نفس الإعدادات اللي في index.html
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],mon=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const arD=iso=>{const[y,m,d]=iso.split('-').map(Number);return days[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+' '+d+' '+mon[m-1]};
+(async()=>{
+  const q=new URLSearchParams(location.search),id=q.get('id'),t=q.get('t');
+  if(!id||!t||!KAF.url){$('m').innerHTML='<div class="card err">رابط المتابعة غير صحيح.</div>';return}
+  try{
+    const r=await fetch(`${KAF.url}/functions/v1/request?id=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}`,{headers:{apikey:KAF.anon}});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'خطأ');
+    const S={pending:1,approved:2,paid:4,rejected:-1,cancelled:-2}[j.status];
+    const step=(n,txt)=>`<div><span class="dot ${S>=n+1||(S===4)?'on':S===n?'now':''}">${S>=n+1||S===4?'✓':n}</span>${txt}</div>`;
+    const steps=S<0?`<div><span class="dot on">✓</span>تم إرسال الطلب</div><div><span class="dot x">✕</span>${S===-1?'اعتذر صاحب الاستراحة'+(j.reject_reason?' · '+esc(j.reject_reason):''):'تم إلغاء الطلب'}</div>`
+      :`<div><span class="dot on">✓</span>تم إرسال الطلب</div>${step(1,'موافقة صاحب الاستراحة')}${step(2,'دفع المقدم (نرسل لك طريقة الدفع على الواتساب)')}${step(3,'تأكيد الحجز ومعلومات الاستراحة')}`;
+    const msg={pending:'طلبك وصل لصاحب الاستراحة. الطلبات في الليل ممكن يتأخر ردها للصبح.',approved:'تمت الموافقة! بنرسل لك على الواتساب طريقة دفع المقدم.',paid:'تم تأكيد حجزك ✓ وصلتك معلومات الاستراحة على الواتساب.',rejected:'نعتذر، الاستراحة ما تقدر تستقبل الطلب. تقدر تختار استراحة ثانية من الموقع.',cancelled:'تم إلغاء الطلب.'}[j.status];
+    $('m').innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">طلب #${esc(j.id)}</h2>
+      <div class="row"><span>الاستراحة</span><b>${esc(j.rest_houses?.name)}</b></div>
+      <div class="row"><span>التاريخ</span><b>${esc(arD(j.booking_date))} · ${esc(j.period)}</b></div>
+      ${j.people?`<div class="row"><span>عدد الأشخاص</span><b>${esc(j.people)}</b></div>`:''}
+      ${j.price?`<div class="row"><span>السعر الكلي</span><b class="n">${esc(+j.price)} د.ب</b></div>`:''}
+      ${j.deposit&&S>=2?`<div class="row"><span>المقدم</span><b class="n">${esc(+j.deposit)} د.ب</b></div>`:''}</div>
+      <div class="card st">${steps}</div><div class="msg">${msg}</div><a class="back" href="/">← الرجوع لكاف البحرين</a>`;
+  }catch(e){$('m').innerHTML=`<div class="card err">${esc(e.message)}</div>`}
+})();
+</script></body></html>

@@ -16,3 +16,13 @@
   [headers.values]
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/bookings.html"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/track.html"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
