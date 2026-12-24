@@ -594,7 +594,7 @@ function prMsg(){
 async function makePrImg(){
   await loadFonts();
   const rows=prRows(),tm=prTimes(),W=1080,P=56,HEAD=250,RH=112;
-  const H=HEAD+40+rows.length*(RH+14)+(+PR.ins?RH:0)+(tm.length?90+tm.length*52:0)+150;
+  const H=HEAD+40+rows.length*(RH+14)+(+PR.ins?RH:0)+(tm.length?90+tm.length*52:0)+50;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='middle';
   c.fillStyle='#f3f5fa';c.fillRect(0,0,W,H);
@@ -618,7 +618,6 @@ async function makePrImg(){
   if(+PR.ins)row('مبلغ التأمين',null,PR.ins);
   if(tm.length){y+=30;c.textAlign='center';c.fillStyle='#0f2759';c.font=`800 36px ${FA}`;c.fillText('الأوقات',W/2,y+10);y+=60;
     c.fillStyle='#33405e';c.font=`600 28px ${FB}`;for(const t of tm){fitText(c,t,W-2*P,28,600,FB);c.fillText(t,W/2,y);y+=52}}
-  c.textAlign='center';c.fillStyle='#66708a';c.font=`500 24px ${FB}`;c.fillText('للحجز: '+location.host,W/2,H-60);
   return new Promise(r=>cv.toBlob(b=>r(b),'image/png'));
 }
 let prT=0,prSeq=0;
