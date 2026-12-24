@@ -1,22 +1,30 @@
-// صاحب الاستراحة: يقرأ ويعدّل جدول استراحته هو بس، وأرقامه
-import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, cleanSources, cleanPrices, body } from "../lib/core.mjs";
+// صاحب الاستراحة: يقرأ ويعدّل جداول استراحاته هو بس، وأرقامه
+// الاستراحة المختارة تيي في الرابط ?pool=r8، ولازم تكون من استراحات الحساب
+import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, cleanSources, cleanPrices, poolsOf, labelsOf, body } from "../lib/core.mjs";
 
 export default async (req) => {
   const tok = await verify(req);
   if (!tok || tok.role !== "owner") return fail("لازم تسجل دخول", 401);
   const st = store();
   const acct = await st.get("acct/" + tok.u, { type: "json" });
-  // إذا الأدمن حذف الحساب أو غيّر الرقم السري أو الاستراحة، الدخول القديم يبطل
-  if (!acct || acct.pool !== tok.pool || (acct.tv || 0) !== tok.tv) return fail("انتهى الدخول، سجّل من جديد", 401);
-  const key = "sched/" + acct.pool; // الاستراحة تيي من الحساب نفسه، مو من الطلب
-  const bkey = "book/" + acct.pool; // تفاصيل الحجوزات: خاصة، ما تطلع في /api/schedules أبداً
-  const pkey = "price/" + acct.pool; // الأسعار: عامة، تطلع للزبائن في /api/schedules
+  const pools = poolsOf(acct);
+  // إذا الأدمن حذف الحساب أو غيّر الرقم السري أو شال استراحة، الدخول القديم يبطل
+  const same = tok.c !== undefined ? tok.c === (acct?.created || "") : pools.includes(tok.pool);
+  if (!acct || !pools.length || !same || (acct.tv || 0) !== tok.tv) return fail("انتهى الدخول، سجّل من جديد", 401);
+  const want = new URL(req.url).searchParams.get("pool");
+  // الصلاحية من الحساب نفسه، مو من الطلب: التعديل على استراحة مو له مرفوض
+  if (want && !pools.includes(want) && req.method !== "GET") return fail("هذي الاستراحة مو في حسابك", 403);
+  const pool = want && pools.includes(want) ? want : pools[0];
+  const labels = labelsOf(acct);
+  const key = "sched/" + pool;
+  const bkey = "book/" + pool; // تفاصيل الحجوزات: خاصة، ما تطلع في /api/schedules أبداً
+  const pkey = "price/" + pool; // الأسعار: عامة، تطلع للزبائن في /api/schedules
 
   if (req.method === "GET") {
     const s = (await st.get(key, { type: "json" })) || null;
     const bk = (await st.get(bkey, { type: "json" })) || { months: {} };
     const pr = (await st.get(pkey, { type: "json" })) || null;
-    return json({ username: tok.u, pool: acct.pool, sched: s, prices: pr, bookings: bk.months || {}, phones: acct.phones || [], label: acct.label || "", sources: acct.sources || [] });
+    return json({ username: tok.u, pool, pools: pools.map((id) => ({ id, label: labels[id] || "" })), sched: s, prices: pr, bookings: bk.months || {}, phones: acct.phones || [], label: labels[pool] || "", sources: acct.sources || [] });
   }
 
   if (req.method === "PUT") {
@@ -49,7 +57,7 @@ export default async (req) => {
       fetch("https://hqjggytrwldwnamufqzs.supabase.co/functions/v1/notify", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ pool: acct.pool, site: new URL(req.url).origin }),
+        body: JSON.stringify({ pool, site: new URL(req.url).origin }),
       }).catch(() => {});
     }
     // اسم خاص يختاره صاحب الاستراحة: يطلع بس في صورة الجدول اللي يرسلها، مو في الموقع
@@ -57,7 +65,8 @@ export default async (req) => {
     if (b.label !== undefined) {
       const l = String(b.label ?? "").replace(/\s+/g, " ").trim();
       if (l.length > 40) return fail("الاسم طويل، خله 40 حرف أو أقل");
-      acctNext.label = l;
+      acctNext.labels = { ...labels, [pool]: l };
+      delete acctNext.label;
       res.label = l;
     }
     if (b.phones !== undefined) {

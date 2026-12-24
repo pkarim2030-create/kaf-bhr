@@ -41,9 +41,9 @@
   <section id="dash" hidden style="display:flex;flex-direction:column;gap:18px">
     <form class="card" id="af">
       <h2 id="afh">حساب جديد لصاحب استراحة</h2>
-      <p class="sub">كل حساب مربوط باستراحة وحدة، وصاحبه ما يقدر يعدّل غير جدولها.</p>
+      <p class="sub">اختر استراحة وحدة أو أكثر لنفس صاحب الاستراحة. يدخل بحساب واحد، وما يقدر يعدّل غير الاستراحات اللي اخترتها له.</p>
       <div class="grid2" style="margin-top:6px">
-        <label class="f">الاستراحة<select class="inp" id="ap" required></select></label>
+        <fieldset class="pks"><legend>الاستراحات <span id="apn"></span></legend><div class="pkl" id="ap"></div></fieldset>
         <label class="f">اسم المستخدم<input class="inp" id="au" dir="ltr" placeholder="مثلاً rest8" autocapitalize="none" spellcheck="false" required></label>
         <label class="f"><span id="apwl">الرقم السري</span><span class="row" style="flex-wrap:nowrap"><input class="inp mono" id="apw" dir="ltr" autocomplete="new-password"><button type="button" class="btn gh sm" id="gen">توليد</button></span></label>
       </div>
@@ -111,23 +111,27 @@ $('lf').addEventListener('submit',async e=>{
   $('lb').disabled=false;
 });
 
-$('ap').innerHTML='<option value="">اختر…</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');
-$('ap').onchange=()=>{if(!edit&&!$('au').value){const n=(pname($('ap').value).match(/\d+/)||[''])[0];$('au').value=($('ap').value[0]==='c'?'camp':'rest')+n}};
+$('ap').innerHTML=P.map(p=>`<label><input type="checkbox" value="${esc(p.id)}"><span>${esc(p.n)}</span></label>`).join('');
+const picked=()=>[...$('ap').querySelectorAll('input:checked')].map(x=>x.value);
+const pick=ids=>{for(const x of $('ap').querySelectorAll('input'))x.checked=ids.includes(x.value);cnt()};
+const cnt=()=>{const n=picked().length;$('apn').textContent=n>1?'('+n+')':''};
+const pnames=ids=>ids.map(pname).join('، ');
+$('ap').onchange=()=>{cnt();const id=picked()[0];if(id&&!edit&&!$('au').value){const n=(pname(id).match(/\d+/)||[''])[0];$('au').value=(id[0]==='c'?'camp':'rest')+n}};
 const gen=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';const r=crypto.getRandomValues(new Uint32Array(8));return [...r].map(x=>c[x%c.length]).join('')};
 $('gen').onclick=()=>{$('apw').value=gen()};
 
 let accts=[];
 async function load(){
-  const d=await api('/api/admin');accts=d.accounts.sort((x,y)=>pname(x.pool).localeCompare(pname(y.pool),'ar',{numeric:true}));
+  const d=await api('/api/admin');accts=d.accounts.sort((x,y)=>pname(x.pools[0]).localeCompare(pname(y.pools[0]),'ar',{numeric:true}));
   $('lf').hidden=true;$('dash').hidden=false;$('out').hidden=false;
   const f=iso=>iso?new Date(iso).toLocaleString('ar-BH',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
-  $('tb').innerHTML=accts.map(a=>`<tr><td><b>${esc(pname(a.pool))}</b></td><td class="mono">${esc(a.username)}</td><td>${esc(f(d.updated[a.pool]))}</td><td>${a.phones}</td><td class="a"><button class="btn gh sm" data-e="${esc(a.username)}">تعديل</button> <button class="btn dg sm" data-x="${esc(a.username)}">حذف</button></td></tr>`).join('');
+  $('tb').innerHTML=accts.map(a=>`<tr><td>${a.pools.map(id=>`<b class="ln">${esc(pname(id))}</b>`).join('')}</td><td class="mono">${esc(a.username)}</td><td>${a.pools.map(id=>`<span class="ln">${esc(f(d.updated[id]))}</span>`).join('')}</td><td>${a.phones}</td><td class="a"><button class="btn gh sm" data-e="${esc(a.username)}">تعديل</button> <button class="btn dg sm" data-x="${esc(a.username)}">حذف</button></td></tr>`).join('');
   $('none').hidden=!!accts.length;
   if(!edit&&!$('apw').value)$('apw').value=gen();
 }
 function mode(a){
   edit=a;$('afh').textContent=a?'تعديل حساب '+a.username:'حساب جديد لصاحب استراحة';
-  $('au').value=a?a.username:'';$('au').readOnly=!!a;$('ap').value=a?a.pool:'';
+  $('au').value=a?a.username:'';$('au').readOnly=!!a;pick(a?a.pools:[]);
   $('apw').value=a?'':gen();$('apwl').textContent=a?'رقم سري جديد (خلّه فاضي إذا ما تبي تغيّره)':'الرقم السري';
   $('ab').textContent=a?'حفظ التعديل':'إنشاء الحساب';$('ac').hidden=!a;$('ae').hidden=true;
 }
@@ -140,9 +144,10 @@ $('tb').addEventListener('click',async e=>{
 });
 $('af').addEventListener('submit',async e=>{
   e.preventDefault();$('ae').hidden=true;$('ab').disabled=true;
-  const u=$('au').value.trim().toLowerCase(),pw=$('apw').value.trim(),pool=$('ap').value;
-  try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'save',username:u,password:pw,pool})});
-    if(pw){const m='أهلاً 👋\nهذي بيانات دخولك لتحديث جدول '+pname(pool)+' على موقع كاف البحرين:\n\nالرابط: '+location.origin+'/owner.html\nاسم المستخدم: '+u+'\nالرقم السري: '+pw+'\n\nافتح الرابط من جوالك واضغط "تحميل" عشان ينزل عندك تطبيق "KAF الملاك"، تفتحه بضغطة وحدة. تقدر تحدّث جدولك متى ما تبي، ويطلع للزبائن على طول.';
+  const u=$('au').value.trim().toLowerCase(),pw=$('apw').value.trim(),pools=picked();
+  if(!pools.length){$('ae').textContent='اختر استراحة وحدة على الأقل';$('ae').hidden=false;$('ab').disabled=false;return}
+  try{await api('/api/admin',{method:'POST',body:JSON.stringify({action:'save',username:u,password:pw,pools})});
+    if(pw){const m='أهلاً 👋\nهذي بيانات دخولك لتحديث '+(pools.length>1?'جداول ':'جدول ')+pnames(pools)+' على موقع كاف البحرين:\n\nالرابط: '+location.origin+'/owner.html\nاسم المستخدم: '+u+'\nالرقم السري: '+pw+'\n\nافتح الرابط من جوالك واضغط "تحميل" عشان ينزل عندك تطبيق "KAF الملاك"، تفتحه بضغطة وحدة. '+(pools.length>1?'من فوق تختار الاستراحة اللي تبي تحدّثها. ':'')+'تقدر تحدّث جدولك متى ما تبي، ويطلع للزبائن على طول.';
       $('cm').textContent=m;$('cw').href='https://wa.me/?text='+encodeURIComponent(m);$('cd').showModal()}
     mode(null);await load();
   }catch(err){$('ae').textContent=err.message;$('ae').hidden=false}

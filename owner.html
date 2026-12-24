@@ -38,6 +38,11 @@
 
   <!-- اللوحة -->
   <section id="dash" hidden>
+    <div class="card pkc" id="pkC" hidden>
+      <h2 id="pkh">اختر الاستراحة</h2>
+      <p class="sub">الجدول والحجوزات والأسعار تحت كلها للاستراحة المختارة.</p>
+      <div class="pkb" id="pkB" role="group" aria-labelledby="pkh"></div>
+    </div>
     <div class="card ins" id="insC" hidden>
       <img src="/icons/icon-192.png" alt="" width="56" height="56">
       <div><b>حمّل اللوحة كتطبيق في جوالك</b><span>أيقونة على الشاشة، تضغطها وتفتح لك جدولك على طول.</span></div>
@@ -177,14 +182,17 @@ const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</s
 let tok='';try{tok=localStorage.getItem('kafOwner')||''}catch(_){}
 let pool=null,a={},orig={},bk={},origBk='{}',phones=[],upd=null,label='',imgFile=null,imgURL='';
 
-async function api(path,opt={}){
+let CUR='',myPools=[],busy=0;
+async function api(path,opt={}){busy++;try{return await api0(path,opt)}finally{busy--}}
+async function api0(path,opt={}){
+  if(path==='/api/my'&&CUR)path+='?pool='+encodeURIComponent(CUR); // الحفظ دايماً للاستراحة المفتوحة
   const r=await fetch(path,{...opt,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})}});
   const d=await r.json().catch(()=>({}));
   if(r.status===401&&path!=='/api/login'){logout();throw new Error(d.error||'سجّل دخول من جديد')}
   if(!r.ok)throw new Error(d.error||'صار خطأ، جرّب مرة ثانية');
   return d;
 }
-function logout(){tok='';try{localStorage.removeItem('kafOwner')}catch(_){}$('dash').hidden=true;$('sv').hidden=true;$('out').hidden=true;$('lf').hidden=false;$('who').textContent='كاف البحرين'}
+function logout(){tok='';CUR='';myPools=[];try{localStorage.removeItem('kafOwner');localStorage.removeItem('kafPool')}catch(_){}$('dash').hidden=true;$('sv').hidden=true;$('out').hidden=true;$('lf').hidden=false;$('who').textContent='كاف البحرين'}
 $('out').onclick=()=>{if(dirty()&&!confirm('عندك تغييرات ما انحفظت. تبي تطلع؟'))return;logout()};
 
 $('lf').addEventListener('submit',async e=>{
@@ -196,8 +204,11 @@ $('lf').addEventListener('submit',async e=>{
   $('lb').disabled=false;
 });
 
-async function load(){
-  const d=await api('/api/my');
+async function load(want){
+  if(!want)try{want=localStorage.getItem('kafPool')||''}catch(_){}
+  const d=await api('/api/my?pool='+encodeURIComponent(want||''));
+  CUR=d.pool;myPools=d.pools||[{id:d.pool,label:d.label||''}];try{localStorage.setItem('kafPool',CUR)}catch(_){}
+  imgFile=prImgFile=null;$('rf').hidden=true;shm('');prsm('');
   pool=window.KAF_POOLS.find(p=>p.id===d.pool)||{id:d.pool,n:'استراحة',a:{}};
   for(const o of MONTHS){
     A[o.mk]=d.sched?Object.assign({},(d.sched.months||{})[o.mk]||{}):(o.mk==='2026-12'?Object.assign({},pool.a||{}):{});
@@ -212,7 +223,29 @@ async function load(){
   names();
   $('mt').textContent=MN[M-1]+' '+Y;mseg();
   drawKey();draw();drawPhones();bar();
+  // صور الجدول والأسعار تتجهز للاستراحة الجديدة قبل ما يقدر يرسل
+  clearTimeout(imgT);clearTimeout(prT);await Promise.all([refreshImg(),refreshPrImg()]);
 }
+// ===== اختيار الاستراحة (لصاحب أكثر من استراحة) =====
+const poolN=id=>(window.KAF_POOLS.find(p=>p.id===id)||{n:'استراحة'}).n;
+const many=()=>myPools.length>1;
+function drawPick(){
+  $('pkC').hidden=!many();
+  $('pkB').innerHTML=myPools.map(p=>`<button type="button" data-pool="${esc(p.id)}" aria-pressed="${p.id===CUR}"><b>${esc(p.label||poolN(p.id))}</b>${p.label?`<small>${esc(poolN(p.id))}</small>`:''}</button>`).join('');
+}
+$('pkB').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pool]');if(!b||busy||b.dataset.pool===CUR)return;
+  const to=b.dataset.pool;
+  if(dirty()||prDirty){
+    if(!confirm('عندك تغييرات ما انحفظت في '+NAME()+'. نحفظها وننتقل؟'))return;
+    if(dirty()&&!await save())return;
+    if(prDirty&&!await prSave()){$('prC').scrollIntoView({behavior:'smooth'});return}
+  }
+  $('dash').inert=$('sv').inert=true;$('dash').classList.add('ldg');
+  try{await load(to)}catch(err){if(tok)alert(err.message)}
+  $('dash').inert=$('sv').inert=false;$('dash').classList.remove('ldg');
+  $('pkB').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+});
 
 const KC=window.KAF_COLORS;
 const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s; // الإجازة الرسمية تبين بالوردي إذا اليوم متاح
@@ -334,7 +367,7 @@ $('bkl').addEventListener('click',e=>{const b=e.target.closest('[data-od]');if(b
 const dirty=()=>{stash();for(const o of MONTHS){const aa=A[o.mk]||{},oo=O[o.mk]||{};const k=new Set([...Object.keys(aa),...Object.keys(oo)]);for(const x of k)if((aa[x]||'B')!==(oo[x]||'B'))return true;if(JSON.stringify(B[o.mk]||{})!==(OB[o.mk]||'{}'))return true}return false};
 function bar(){
   const dt=dirty();
-  $('svm').textContent=dt?'عندك تغييرات ما انحفظت':'كل شي محفوظ، والموقع محدّث';
+  $('svm').textContent=(many()?NAME()+': ':'')+(dt?'عندك تغييرات ما انحفظت':'كل شي محفوظ، والموقع محدّث');
   $('svm').classList.toggle('dirty',dt);$('sb').disabled=!dt;$('undo').hidden=!dt;
 }
 $('undo').onclick=()=>{stash();for(const o of MONTHS){A[o.mk]=Object.assign({},O[o.mk]||{});B[o.mk]=JSON.parse(OB[o.mk]||'{}')}unstash();draw();bar()};
@@ -404,6 +437,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('co
 const NAME=()=>label||pool.n;
 function names(){
   $('pn').textContent=NAME();
+  const me=myPools.find(p=>p.id===CUR);if(me)me.label=label;drawPick();
   $('ps').hidden=!label;$('ps').textContent='اسمها في الموقع: '+pool.n;
 }
 $('ren').onclick=()=>{$('rf').hidden=!$('rf').hidden;if(!$('rf').hidden){$('rn').value=label;$('rn').focus()}};
@@ -411,7 +445,7 @@ $('rc').onclick=()=>{$('rf').hidden=true};
 $('rf').addEventListener('submit',async e=>{
   e.preventDefault();
   try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({label:$('rn').value})});
-    label=d.label||'';$('rf').hidden=true;names();draw();
+    label=d.label||'';$('rf').hidden=true;names();draw();bar();
   }catch(err){alert(err.message)}
 });
 
@@ -560,7 +594,7 @@ function prMsg(){
 async function makePrImg(){
   await loadFonts();
   const rows=prRows(),tm=prTimes(),W=1080,P=56,HEAD=250,RH=112;
-  const H=HEAD+40+rows.length*(RH+14)+(+PR.ins?RH:0)+(tm.length?90+tm.length*52:0)+150;
+  const H=HEAD+40+rows.length*(RH+14)+(+PR.ins?RH:0)+(tm.length?90+tm.length*52:0)+50;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='middle';
   c.fillStyle='#f3f5fa';c.fillRect(0,0,W,H);
@@ -584,7 +618,6 @@ async function makePrImg(){
   if(+PR.ins)row('مبلغ التأمين',null,PR.ins);
   if(tm.length){y+=30;c.textAlign='center';c.fillStyle='#0f2759';c.font=`800 36px ${FA}`;c.fillText('الأوقات',W/2,y+10);y+=60;
     c.fillStyle='#33405e';c.font=`600 28px ${FB}`;for(const t of tm){fitText(c,t,W-2*P,28,600,FB);c.fillText(t,W/2,y);y+=52}}
-  c.textAlign='center';c.fillStyle='#66708a';c.font=`500 24px ${FB}`;c.fillText('للحجز: '+location.host,W/2,H-60);
   return new Promise(r=>cv.toBlob(b=>r(b),'image/png'));
 }
 let prT=0,prSeq=0;
