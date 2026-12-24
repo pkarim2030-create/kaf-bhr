@@ -1,5 +1,5 @@
 // الأدمن: يسوي حسابات أصحاب الاستراحات ويحذفها ويغيّر أرقامها السرية
-import { store, json, fail, verify, hashPw, USER_RE, POOL_RE, body } from "../lib/core.mjs";
+import { store, json, fail, verify, hashPw, USER_RE, POOL_RE, poolsOf, labelsOf, body } from "../lib/core.mjs";
 
 export default async (req) => {
   const tok = await verify(req);
@@ -11,7 +11,7 @@ export default async (req) => {
     const accounts = await Promise.all(
       blobs.map(async ({ key }) => {
         const a = await st.get(key, { type: "json" });
-        return a && { username: key.slice(5), pool: a.pool, phones: (a.phones || []).length, created: a.created };
+        return a && { username: key.slice(5), pools: poolsOf(a), phones: (a.phones || []).length, created: a.created };
       })
     );
     const { blobs: sb } = await st.list({ prefix: "sched/" });
@@ -34,14 +34,22 @@ export default async (req) => {
     }
 
     if (b.action === "save") {
-      const pool = String(b.pool ?? "");
-      if (!POOL_RE.test(pool)) return fail("اختر الاستراحة");
+      const asked = [...new Set((Array.isArray(b.pools) ? b.pools : [b.pool]).map((x) => String(x ?? "")))];
+      if (!asked.length || asked.length > 30 || !asked.every((x) => POOL_RE.test(x))) return fail("اختر استراحة وحدة على الأقل");
+      const had = poolsOf(cur);
+      // الاستراحات القديمة تبقى بنفس ترتيبها، والجديدة بعدها
+      const pools = [...had.filter((x) => asked.includes(x)), ...asked.filter((x) => !had.includes(x))];
       const pw = b.password ? String(b.password) : "";
       if (!cur && !pw) return fail("اكتب رقم سري للحساب الجديد");
       if (pw && pw.length < 6) return fail("الرقم السري لازم 6 خانات على الأقل");
-      const next = { ...(cur || { phones: [], created: new Date().toISOString(), tv: 0 }), pool };
+      const next = { ...(cur || { phones: [], created: new Date().toISOString(), tv: 0 }), pool: pools[0], pools };
+      if (cur) {
+        next.labels = labelsOf(cur);
+        delete next.label;
+      }
       if (pw) Object.assign(next, await hashPw(pw), { tv: (cur?.tv || 0) + (cur ? 1 : 0) });
-      if (cur && cur.pool !== pool) next.tv = (next.tv || 0) + 1;
+      // إضافة استراحة ما تطلّع صاحبها من اللوحة، بس إذا انشالت منه وحدة يسجل دخول من جديد
+      if (had.some((x) => !pools.includes(x))) next.tv = (next.tv || 0) + 1;
       await st.setJSON(key, next);
       return json({ ok: true, created: !cur });
     }

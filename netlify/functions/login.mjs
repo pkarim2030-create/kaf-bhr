@@ -32,7 +32,7 @@ export default async (req) => {
     return fail("اسم المستخدم أو الرقم السري غلط", 401);
   }
   await clearFail(st, user);
-  return json({ token: await sign({ role: "owner", u: user, pool: acct.pool, tv: acct.tv || 0 }, 180), role: "owner", pool: acct.pool });
+  return json({ token: await sign({ role: "owner", u: user, pool: acct.pool, c: acct.created || "", tv: acct.tv || 0 }, 180), role: "owner", pool: acct.pool });
 };
 
 export const config = { path: "/api/login" };

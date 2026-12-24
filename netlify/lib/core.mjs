@@ -87,6 +87,11 @@ export function sameSecret(a, b) {
 
 export const USER_RE = /^[a-z0-9_.-]{3,32}$/;
 export const POOL_RE = /^[a-z]\d{1,4}$/;
+// استراحات الحساب: ممكن أكثر من وحدة. الحسابات القديمة فيها pool وحدة بس
+export const poolsOf = (acct) => (Array.isArray(acct?.pools) && acct.pools.length ? acct.pools : acct?.pool ? [acct.pool] : []);
+// الاسم الخاص لكل استراحة بروحها. label القديم يخص الاستراحة الأساسية
+export const labelsOf = (acct) => ({ ...(acct?.label && acct?.pool ? { [acct.pool]: acct.label } : {}), ...(acct?.labels || {}) });
+
 const MONTH_RE = /^20\d\d-(0[1-9]|1[0-2])$/;
 
 // الجدول: { "2026-12": { "18": "M", "25": "X" } }  — M محجوز صباحي، S محجوز مسائي، X محجوز الفترتين، C مغلق
