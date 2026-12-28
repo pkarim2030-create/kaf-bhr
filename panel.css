@@ -221,3 +221,5 @@ textarea.inp{resize:vertical;min-height:64px}
 .pkl label:has(:checked){background:var(--acc);color:var(--accink)}
 .pkl input{width:18px;height:18px;margin:0;accent-color:var(--royal)}
 .t .ln{display:block;white-space:nowrap}
+.mseg[hidden],.tmr[hidden]{display:none}
+.cur .inp{padding-inline-end:12px;padding-left:42px}

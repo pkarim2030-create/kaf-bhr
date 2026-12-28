@@ -555,7 +555,9 @@ const LOGO='<g class="g"><polygon points="327,620 506,620 520,636 327,636"/><pol
 document.querySelectorAll('.brand svg,.wm svg').forEach(s=>s.innerHTML=LOGO);
 
 const dows=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const st=(p,d)=>{const v=p.a[d]||'B';return p.one&&v!=='X'&&v!=='C'?'B':v};
+// فترة وحدة: أي حجز قديم (صباح أو مساء) يحجز اليوم كله، عشان ما ينحجز مرتين
+const one1=v=>v==='S'||v==='M'?'X':v;
+const st=(p,d)=>{const v=p.a[d]||'B';return p.one?one1(v):v};
 const NA=s=>s==='X'||s==='C'; // محجوز الفترتين أو مغلق
 const KC=window.KAF_COLORS;
 const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s;
@@ -682,6 +684,10 @@ function priceOf(p,d,per){
   return {v:hol?R.h:R.r,t:hol?'سعر الحجز للإجازة':'سعر الحجز لليوم العادي',ins:R.ins};
 }
 const PER={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
+const hrsT=n=>n+(n>=3&&n<=10?' ساعات':' ساعة');
+const hrsOf=(p,d)=>{const wd=new Date(Y,M-1,d).getDay();return p.flex.hh&&(wd>=4||HOL.has(d))?p.flex.hh:p.flex.hr};
+const perT=(p,k,d)=>k!=='A'?PER[k]:p.flex?hrsT(hrsOf(p,d))+' تختارون وقتها':p.tA?'من '+tAr(p.tA[0])+' إلى '+tAr(p.tA[1]):PER.A;
+const perW=(p,k,d)=>k==='S'?'الصباحية':k==='M'?'المسائية':p.flex?hrsT(hrsOf(p,d)):perT(p,k,d);
 function renderPK(){
   const p=pools[PK.i];if(!p)return;const tel=p.tel||'33311820';
   const wa=t=>`https://wa.me/973${tel}?text=${encodeURIComponent(t)}`;
@@ -695,12 +701,12 @@ function renderPK(){
   }
   let pers='';
   if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
-    pers=`<div class="pp"><h5>الفترات المتاحة يوم ${dname(PK.d)} ${PK.d}/${M}</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${PER[o]}</button>`).join('')}</div></div>`;}
+    pers=`<div class="pp"><h5>${p.one?'فترة الحجز':'الفترات المتاحة'} يوم ${dname(PK.d)} ${PK.d}/${M}</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${perT(p,o,PK.d)}</button>`).join('')}</div></div>`;}
   let acts='',pc='';
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
-    const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
-    const bookMsg=`السلام عليكم، بغيت أحجز ${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`;
+    const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
+    const bookMsg=`السلام عليكم، بغيت أحجز ${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}${PK.per==='A'&&p.flex?'\nوقت الدخول: ':''}`;
     acts=PK.done?PK.done:`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">${BOOK_ONLINE?'«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.':'«طلب حجز» يفتح لك الواتساب برسالة جاهزة، وأنت بس ترسلها.'}</p>`);}
   $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4>${mseg('pkm')}<p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول '+MN[M-1]+'.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
 }
@@ -865,14 +871,17 @@ function applyPrices(p,x){
     p.prices=L;p.pr=null;
   }
   const tt=[],per=(n,a)=>a&&tAr(a[0])&&tAr(a[1])?n+': من '+tAr(a[0])+' إلى '+tAr(a[1]):'';
-  for(const [n,a] of [['الفترة الصباحية',x.tS],['الفترة المسائية',x.tM],['وقت الحجز',x.tA]]){const t=per(n,a);if(t)tt.push(t)}
+  if(x.per){p.one=x.per==='1'?1:0;p.flex=p.one&&x.flex?{hr:+x.hr,hh:+x.hh||0}:null;p.tA=p.one&&!x.flex&&x.tA&&tAr(x.tA[0])&&tAr(x.tA[1])?x.tA:null}
+  if(p.flex){const f=p.flex;if(f.hh&&f.hh!==f.hr)tt.push('الأيام العادية: '+hrsT(f.hr)+' تختارون وقتها','الويكند والإجازات: '+hrsT(f.hh)+' تختارون وقتها');else tt.push('مدة الحجز '+hrsT(f.hr)+' تختارون وقتها')}
+  const TT=x.per==='1'?(x.flex?[]:[['وقت الحجز',x.tA]]):x.per==='2'?[['الفترة الصباحية',x.tS],['الفترة المسائية',x.tM]]:[['الفترة الصباحية',x.tS],['الفترة المسائية',x.tM],['وقت الحجز',x.tA]];
+  for(const [n,a] of TT){const t=per(n,a);if(t)tt.push(t)}
   if(x.note)tt.push(x.note);
   if(tt.length)p.times=tt;
 }
 // ===== الرئيسية: قوائم أفقية =====
 // أيام الويكند الجاي (من اليوم، حتى لو كان في الشهر الجاي)
 function wkDates(){const t=new Date(TD.y,TD.m-1,TD.d);while(![4,5,6].includes(t.getDay()))t.setDate(t.getDate()+1);const r=[];while([4,5,6].includes(t.getDay())){r.push(new Date(t));t.setDate(t.getDate()+1)}return r}
-const stAt=(p,t)=>{const v=(p.ms[mkOf(t.getFullYear(),t.getMonth()+1)]||{})[t.getDate()]||'B';return p.one&&v!=='X'&&v!=='C'?'B':v};
+const stAt=(p,t)=>{const v=(p.ms[mkOf(t.getFullYear(),t.getMonth()+1)]||{})[t.getDate()]||'B';return p.one?one1(v):v};
 function wkDays(){return wkDates().filter(t=>t.getMonth()+1===M&&t.getFullYear()===Y).map(t=>t.getDate())}
 function rcard(p,extra=''){
   const fp=fromP(p);

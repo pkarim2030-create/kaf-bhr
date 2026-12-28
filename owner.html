@@ -113,10 +113,14 @@
       <div id="spl" class="spl"></div>
       <button type="button" class="btn gh sm" id="spAdd">+ إضافة يوم خاص</button>
       <div class="prr one" style="margin-top:16px"><span>مبلغ التأمين</span><span class="cur"><input class="inp" data-p="ins" inputmode="decimal" dir="ltr" maxlength="7" placeholder="اختياري"><i>د.ب</i></span></div>
-      <h3 class="prt">أوقات الفترات</h3>
+      <h3 class="prt">نظام الحجز والأوقات</h3>
+      <div class="mseg" id="perB" role="group" aria-label="نظام الحجز" style="margin-top:8px"><button type="button" data-per="2">فترتين</button><button type="button" data-per="1">فترة وحدة</button></div>
+      <p class="note" id="perN" style="margin-top:8px"></p>
+      <div class="mseg" id="flB" role="group" aria-label="وقت الحجز" style="margin-top:10px" hidden><button type="button" data-fl="0">وقت ثابت</button><button type="button" data-fl="1">الزبون يختار الوقت</button></div>
+      <div class="tmr" id="hrs" hidden><span>مدة الحجز بالساعات</span><label>الأيام العادية<input class="inp" data-p="hr" inputmode="decimal" dir="ltr" maxlength="2" placeholder="8"></label><label>الويكند (اختياري)<input class="inp" data-p="hh" inputmode="decimal" dir="ltr" maxlength="2" placeholder="10"></label></div>
       <div id="tms"></div>
       <label class="f" style="margin-top:10px">ملاحظة عن الوقت (اختياري)<input class="inp" data-p="note" maxlength="120" placeholder="مثلاً: 8 ساعات تختارون وقتها"></label>
-      <div class="acts" style="margin-top:16px"><button class="btn pri" id="prSave" disabled>حفظ الأسعار</button></div>
+      <div class="acts" style="margin-top:16px"><button class="btn pri" id="prSave" disabled>حفظ الأسعار والأوقات</button></div>
       <div class="okm" id="prm" hidden></div>
       <h3 class="prt" style="margin-top:22px">أرسل الأسعار</h3>
       <p class="sub">الأسعار تطلع صورة جاهزة، وترسلها لزبائنك على الواتساب مثل الجدول.</p>
@@ -255,10 +259,15 @@ function drawKey(){
   const k=(pool.one?['B','X','C','H']:['B','M','S','X','C','H']);
   $('key').innerHTML=k.map(c=>`<span><i class="s-${c}"></i>${c==='B'&&pool.one?'متاح':LT(c)}</span>`).join('');
 }
-const st=d=>{const v=a[d];return pool.one?(v==='X'||v==='C'?v:'B'):(v||'B')};
+// فترة وحدة: أي حجز قديم (صباح أو مساء) يبقى حاجز اليوم
+const st=d=>{const v=a[d]||'B';return pool.one&&(v==='S'||v==='M')?'X':v};
+// تفاصيل الحجز تبقى ظاهرة لو تغيّر النظام بين فترة وحدة وفترتين
+function recOf(d,k){const b=bk[d];if(!b)return;if(b[k])return b[k];
+  if(k==='A'){const s=b.S,m=b.M;if(s&&m){const x={...s};x.t=[s.t,'المساء: '+[m.n,m.p,m.s,m.tot&&'الكلي '+m.tot,m.d&&'المقدم '+m.d,m.t].filter(Boolean).join(' · ')].filter(Boolean).join('\n').slice(0,300);return x}return s||m}
+  if(k==='S'&&b.A)return b.A}
 // الفترات المحجوزة في يوم: S صباح، M مساء، A اليوم كامل
 const PERS=()=>pool.one?['A']:['S','M'];
-const PNAME={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
+const PNAME={S:'الفترة الصباحية',M:'الفترة المسائية',get A(){return pool&&pool.oneSet?'فترة الحجز':'اليوم كامل'}};
 const booked=(d,k)=>{const s=st(d);return k==='A'?s==='X':k==='S'?(s==='X'||s==='M'):(s==='X'||s==='S')};
 const hasBk=d=>bk[d]&&Object.keys(bk[d]).length>0;
 function draw(){
@@ -283,7 +292,7 @@ let mySrc=[];
 const SRC=()=>[...SRC0,...mySrc.filter(x=>!SRC0.includes(x))];
 let DD=null;
 function openDay(d){
-  const t={};for(const k of PERS())t[k]={on:booked(d,k),...(bk[d]?.[k]||{n:'',p:'',s:'',t:'',d:'',tot:''})};
+  const t={};for(const k of PERS())t[k]={on:booked(d,k),...(recOf(d,k)||{n:'',p:'',s:'',t:'',d:'',tot:''})};
   DD={d,t};
   $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
   DD.closed=st(d)==='C';DD.cr=bk[d]?.C?.t||'';
@@ -351,7 +360,7 @@ $('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(
 // ===== قائمة الحجوزات الجاية =====
 function drawList(){
   const rows=[];
-  for(let d=START;d<=DAYS;d++){if(st(d)==='C'){rows.push({d,k:'C',b:bk[d]?.C});continue}for(const k of PERS())if(booked(d,k))rows.push({d,k,b:bk[d]?.[k]})}
+  for(let d=START;d<=DAYS;d++){if(st(d)==='C'){rows.push({d,k:'C',b:bk[d]?.C});continue}for(const k of PERS())if(booked(d,k))rows.push({d,k,b:recOf(d,k)})}
   const nb=rows.filter(r=>r.k!=='C').length;
   $('bkn').textContent=nb?nb+(nb===1?' حجز':' حجوزات'):'';
   $('bkl').innerHTML=rows.length?rows.map(({d,k,b})=>{
@@ -525,7 +534,7 @@ $('dlImg').onclick=async()=>{if(dirty()){if(!await save())return;clearTimeout(im
 
 // ===== أسعاري =====
 let PR={r:{},h:{},sp:[],ins:'',note:''},PR0='',prDirty=false,prUpd=null,prImgFile=null,prImgURL='';
-const PERT=()=>pool.one?[['tA','وقت الحجز']]:[['tS','الفترة الصباحية'],['tM','الفترة المسائية']];
+const PERT=()=>PR.per==='1'?PR.flex?[]:[['tA','وقت الحجز']]:[['tS','الفترة الصباحية'],['tM','الفترة المسائية']];
 function prLoad(x){
   if(x){PR=JSON.parse(JSON.stringify(x));prUpd=x.u||null}
   else{ // أول مرة: نعبي من الأسعار الموجودة في الموقع
@@ -533,6 +542,10 @@ function prLoad(x){
     PR={r:{v:String(R.r||(dr?dr[0][0]:'')||'')},h:{v:String(R.h||(dr?dr[5][0]:'')||'')},sp:Object.entries(R.sp||{}).filter(([d])=>/^\d{4}-\d\d-\d\d$/.test(d)).map(([d,[v,t]])=>({d,v:String(v),t:String(t).replace(/^سعر /,'')})),ins:String(R.ins||''),note:''};
   }
   PR.r=PR.r||{};PR.h=PR.h||{};PR.sp=PR.sp||[];
+  if(pool.one0===undefined)pool.one0=!!pool.one;
+  PR.per=PR.per||(pool.one0?'1':'2');PR.flex=PR.flex?1:0;PR.hr=PR.hr||'';PR.hh=PR.hh||'';
+  const was=!!pool.one;pool.one=PR.per==='1';pool.oneSet=!!(x&&x.per);
+  if(was!==pool.one&&!$('dash').hidden){drawKey();draw()}
   for(const [k] of PERT())if(!PR[k])PR[k]=['',''];
   PR0=JSON.stringify(prClean());prDirty=!x&&!!(PR.r.v||PR.h.v);prDraw();
 }
@@ -545,6 +558,10 @@ function prDraw(){
     <span class="cur"><input class="inp" data-s="v" inputmode="decimal" dir="ltr" maxlength="7" placeholder="الأصلي" value="${esc(q.v||'')}"><i>د.ب</i></span>
     <span class="cur"><input class="inp" data-s="o" inputmode="decimal" dir="ltr" maxlength="7" placeholder="العرض" value="${esc(q.o||'')}"><i>د.ب</i></span>
     <button type="button" class="btn dg sm" data-sdel="${i}" aria-label="حذف اليوم">${ic('trash')}</button></div>`).join('')||'<p class="note">ما في أيام خاصة.</p>';
+  for(const b of $('perB').children)b.setAttribute('aria-pressed',String(b.dataset.per===PR.per));
+  $('flB').hidden=PR.per!=='1';for(const b of $('flB').children)b.setAttribute('aria-pressed',String(+b.dataset.fl===(PR.flex?1:0)));
+  $('hrs').hidden=!(PR.per==='1'&&PR.flex);
+  $('perN').textContent=PR.per==='1'?'حجز واحد في اليوم. أول ما ينحجز، يطلع اليوم محجوز للزبون.':'حجزين في اليوم: صباح ومساء، وكل فترة تنحجز بروحها.';
   $('tms').innerHTML=PERT().map(([k,n])=>`<div class="tmr"><span>${n}</span><label>من<input class="inp" type="time" data-t="${k}.0" value="${esc(PR[k]?.[0]||'')}"></label><label>إلى<input class="inp" type="time" data-t="${k}.1" value="${esc(PR[k]?.[1]||'')}"></label></div>`).join('');
   prBar();queuePrImg();
 }
@@ -562,12 +579,15 @@ $('prC').addEventListener('input',e=>{
   else if(t.dataset.t){const [k,j]=t.dataset.t.split('.');PR[k]=PR[k]||['',''];PR[k][+j]=t.value}
   prBar();queuePrImg();
 });
+$('perB').onclick=e=>{const b=e.target.closest('[data-per]');if(b){PR.per=b.dataset.per;for(const [k] of PERT())if(!PR[k])PR[k]=['',''];prDraw()}};
+$('flB').onclick=e=>{const b=e.target.closest('[data-fl]');if(b){PR.flex=+b.dataset.fl;for(const [k] of PERT())if(!PR[k])PR[k]=['',''];prDraw()}};
 $('spAdd').onclick=()=>{PR.sp.push({d:'',t:'',v:'',o:''});prDraw();$('spl').lastElementChild?.querySelector('input')?.focus()};
 $('spl').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;PR.sp.splice(+b.dataset.sdel,1);prDraw()});
 async function prSave(){
   const c=prClean();
   for(const q of c.sp)if(q.o&&+q.o>=+q.v){$('prm').hidden=false;$('prm').textContent='سعر العرض لازم يكون أقل من السعر الأصلي';$('prm').classList.add('dirty');return false}
   for(const k of ['r','h'])if(c[k]?.o&&+c[k].o>=+c[k].v){$('prm').hidden=false;$('prm').textContent='سعر العرض لازم يكون أقل من السعر الأصلي';$('prm').classList.add('dirty');return false}
+  if(c.per==='1'&&c.flex&&[c.hr,c.hh].some((v,i)=>v?!(+v>=1&&+v<=24):!i)){$('prm').hidden=false;$('prm').textContent='اكتب عدد ساعات الحجز، من 1 إلى 24';$('prm').classList.add('dirty');return false}
   for(const [k] of PERT()){const a=c[k];if(a&&(!a[0]||!a[1]))delete c[k]}
   $('prSave').disabled=true;$('prm').hidden=false;$('prm').textContent='جاري الحفظ...';
   try{const d=await api('/api/my',{method:'PUT',body:JSON.stringify({prices:c})});prLoad(d.prices);return true}
@@ -582,7 +602,8 @@ function prRows(){
   return L;
 }
 const t12=v=>{if(!/^\d\d:\d\d$/.test(v||''))return '';let [h,m]=v.split(':').map(Number);const p=h===0?'منتصف الليل':h<12?'صباحاً':h===12?'ظهراً':h<17?'عصراً':'مساءً';return (h===0?12:h>12?h-12:h)+(m?':'+String(m).padStart(2,'0'):'')+' '+p};
-function prTimes(){const r=[];for(const [k,n] of PERT()){const a=PR[k];if(a&&t12(a[0])&&t12(a[1]))r.push(n+': من '+t12(a[0])+' إلى '+t12(a[1]))}if(PR.note)r.push(PR.note);return r}
+const hrsT=n=>n+(n>=3&&n<=10?' ساعات':' ساعة');
+function prTimes(){const r=[];if(PR.per==='1'&&PR.flex&&+PR.hr){if(+PR.hh&&+PR.hh!==+PR.hr)r.push('الأيام العادية: '+hrsT(+PR.hr)+' تختارون وقتها','الويكند والإجازات: '+hrsT(+PR.hh)+' تختارون وقتها');else r.push('مدة الحجز '+hrsT(+PR.hr)+' تختارون وقتها')}for(const [k,n] of PERT()){const a=PR[k];if(a&&t12(a[0])&&t12(a[1]))r.push(n+': من '+t12(a[0])+' إلى '+t12(a[1]))}if(PR.note)r.push(PR.note);return r}
 function prMsg(){
   let t='💰 أسعار '+NAME()+'\n';
   for(const [n,o] of prRows())t+='\n• '+n+': '+MO(o);
