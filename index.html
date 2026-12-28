@@ -709,7 +709,7 @@ function bookForm(p,pr){
    <label>رقم الجوال<input name="customer_phone" required inputmode="tel" dir="ltr" placeholder="3XXXXXXX" autocomplete="tel"></label></div>
    <label>عدد الأشخاص<input name="people" type="number" min="1" max="300" inputmode="numeric" placeholder="مثلاً 10"></label>
    <label>ملاحظات (اختياري)<textarea name="notes" maxlength="500" rows="2" placeholder="أي شي تبي صاحب الاستراحة يعرفه"></textarea></label>
-   <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+   <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;clip-path:inset(50%);pointer-events:none" aria-hidden="true">
    <div class="dep">${ic('tag')} المقدم لتأكيد الحجز: <b>${depOf(PK.d,PK.per)} دينار</b>، تدفعه بعد موافقة صاحب الاستراحة.</div>
    <div class="note">${ic('info')}<span>رقمك يوصل لكاف بس. صاحب الاستراحة ما يشوفه قبل ما يتأكد الحجز.</span></div>
    <div class="ferr" id="ferr" role="alert"></div>
