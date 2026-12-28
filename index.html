@@ -676,6 +676,8 @@ function openP(i){
 let PK={};
 // طلب الحجز من الموقع (فورم + طلباتي + تيليجرام) موقّف مؤقتاً، والحجز على الواتساب.
 // للرجوع: خلّ BOOK_ONLINE=true بس. الكود كامل موجود هني، ونسخة محفوظة في فرع backup/booking-request
+// مساء السبت بسعر الويكند إذا الأحد بعده إجازة رسمية
+const nextHol=d=>{const t=new Date(Y,M-1,d+1);return ((window.KAF_HOL||{})[mkOf(t.getFullYear(),t.getMonth()+1)]||[]).includes(t.getDate())};
 function priceOf(p,d,per){
   const wd=new Date(Y,M-1,d).getDay();
   if(p.dayRate){const h=HOL.has(d)&&wd<4,[v,t]=p.dayRate[h?6:wd];return {v,t:h?t.replace(/^السبت/,'إجازة رسمية'):t,ins:p.rate?.ins}} // الإجازة الرسمية وسط الأسبوع بسعر السبت
@@ -683,7 +685,7 @@ function priceOf(p,d,per){
   const R=p.rate;
   const sp=R.sp&&R.sp[isoD(d)];
   if(sp)return {v:sp[0],t:sp[1],ins:R.ins};
-  const hol=wd===5||(wd===4&&per!=='S')||(wd===6&&per!=='M')||HOL.has(d);
+  const hol=wd===5||(wd===4&&per!=='S')||(wd===6&&(per!=='M'||nextHol(d)))||HOL.has(d);
   return {v:hol?R.h:R.r,t:hol?'سعر الحجز للإجازة':'سعر الحجز لليوم العادي',ins:R.ins};
 }
 const PER={S:'الفترة الصباحية',M:'الفترة المسائية',A:'اليوم كامل'};
