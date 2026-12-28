@@ -380,12 +380,11 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .stop p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 
 
-/* ألوان الجدول: أبيض متاح، أصفر محجوز صباحي، أزرق محجوز مسائي، أحمر محجوز الفترتين، أسود مغلق، وردي إجازة رسمية */
+/* ألوان الجدول: أبيض متاح، أصفر محجوز صباحي، أزرق محجوز مسائي، أحمر محجوز الفترتين، وردي إجازة رسمية */
 .k-B{background:#fff!important;color:#0f2759!important;box-shadow:inset 0 0 0 1.5px #cfd7e6}
 .k-M{background:#fcd34d!important;color:#5b3d00!important}
 .k-S{background:#2f7de1!important;color:#fff!important}
 .k-X{background:#e5484d!important;color:#fff!important}
-.k-C{background:#14161c!important;color:#fff!important}
 .k-H{background:#f9a8d4!important;color:#831843!important}
 .key i[class^=k-]{width:16px;height:16px;border-radius:5px}
 .key.sm i[class^=k-]{width:13px;height:13px;border-radius:4px}
@@ -557,12 +556,13 @@ document.querySelectorAll('.brand svg,.wm svg').forEach(s=>s.innerHTML=LOGO);
 const dows=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 // فترة وحدة: أي حجز قديم (صباح أو مساء) يحجز اليوم كله، عشان ما ينحجز مرتين
 const one1=v=>v==='S'||v==='M'?'X':v;
-const st=(p,d)=>{const v=p.a[d]||'B';return p.one?one1(v):v};
-const NA=s=>s==='X'||s==='C'; // محجوز الفترتين أو مغلق
+const day1=v=>v==='C'?'X':v||'B'; // أيام «مغلق» القديمة تطلع محجوزة
+const st=(p,d)=>{const v=day1(p.a[d]);return p.one?one1(v):v};
+const NA=s=>s==='X'; // محجوز الفترتين
 const KC=window.KAF_COLORS;
 const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s;
 const ktxt=(k,one)=>one&&k==='X'?'محجوز':one&&k==='B'?'متاح':KC[k].t;
-const legend=(one,sm)=>`<div class="key${sm?' sm':''}">${(one?['B','X','C','H']:['B','M','S','X','C','H']).map(k=>`<span><i class="k-${k}"></i>${ktxt(k,one)}</span>`).join('')}</div>`;
+const legend=(one,sm)=>`<div class="key${sm?' sm':''}">${(one?['B','X','H']:['B','M','S','X','H']).map(k=>`<span><i class="k-${k}"></i>${ktxt(k,one)}</span>`).join('')}</div>`;
 const fits=(s,f)=>!NA(s)&&(f==='any'||(f==='both'?s==='B':(s==='B'||s===f)));
 const label=(s,one)=>one?['متوفر']:s==='B'?['صباح','مساء']:s==='S'?['صباح']:s==='M'?['مساء']:[];
 const dname=d=>dows[new Date(Y,M-1,d).getDay()];
@@ -704,7 +704,7 @@ function renderPK(){
     pers=`<div class="pp"><h5>${p.one?'فترة الحجز':'الفترات المتاحة'} يوم ${dname(PK.d)} ${PK.d}/${M}</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${perT(p,o,PK.d)}</button>`).join('')}</div></div>`;}
   let acts='',pc='';
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
-    pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
+    pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${p.xh?`<span class="pr2">الساعة الإضافية: <b>${p.xh} دينار</b></span>`:''}${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     const bookMsg=`السلام عليكم، بغيت أحجز ${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}${PK.per==='A'&&p.flex?'\nوقت الدخول: ':''}`;
     acts=PK.done?PK.done:`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">${BOOK_ONLINE?'«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.':'«طلب حجز» يفتح لك الواتساب برسالة جاهزة، وأنت بس ترسلها.'}</p>`);}
@@ -858,6 +858,7 @@ document.addEventListener('click',e=>{
 function tAr(v){if(!/^\d{1,2}:\d{2}$/.test(v||''))return '';let [h,m]=v.split(':').map(Number);const p=h===0?'منتصف الليل':h<12?'صباحاً':h===12?'ظهراً':h<17?'عصراً':'مساءً';const h12=h===0?12:h>12?h-12:h;return h12+(m?':'+String(m).padStart(2,'0'):'')+' '+p}
 function applyPrices(p,x){
   const eff=o=>o&&(+o.o||+o.v)||null;
+  if(x.xh!==undefined)p.xh=+x.xh||0;
   const r=eff(x.r),h=eff(x.h),sp=(x.sp||[]).filter(q=>eff(q));
   if(r||h||sp.length){
     p.dayRate=null;p.rate={r:r||h,h:h||r,ins:+x.ins||null,sp:{}};
@@ -867,6 +868,7 @@ function applyPrices(p,x){
     if(r)L.push(['الأيام العادية',r+' دينار']);
     if(h)L.push(['الويكند والإجازات',h+' دينار']);
     for(const q of sp){const [y,m,d]=q.d.split('-').map(Number);L.push([(q.t||'يوم خاص')+' ('+d+' '+MN[m-1]+')',eff(q)+' دينار'])}
+    if(p.xh)L.push(['الساعة الإضافية',p.xh+' دينار']);
     if(+x.ins)L.push(['مبلغ التأمين',(+x.ins)+' دينار']);
     p.prices=L;p.pr=null;
   }
@@ -875,13 +877,14 @@ function applyPrices(p,x){
   if(p.flex){const f=p.flex;if(f.hh&&f.hh!==f.hr)tt.push('الأيام العادية: '+hrsT(f.hr)+' تختارون وقتها','الويكند والإجازات: '+hrsT(f.hh)+' تختارون وقتها');else tt.push('مدة الحجز '+hrsT(f.hr)+' تختارون وقتها')}
   const TT=x.per==='1'?(x.flex?[]:[['وقت الحجز',x.tA]]):x.per==='2'?[['الفترة الصباحية',x.tS],['الفترة المسائية',x.tM]]:[['الفترة الصباحية',x.tS],['الفترة المسائية',x.tM],['وقت الحجز',x.tA]];
   for(const [n,a] of TT){const t=per(n,a);if(t)tt.push(t)}
+  if(tt.length&&p.xh)tt.push('الساعة الإضافية: '+p.xh+' دينار');
   if(x.note)tt.push(x.note);
   if(tt.length)p.times=tt;
 }
 // ===== الرئيسية: قوائم أفقية =====
 // أيام الويكند الجاي (من اليوم، حتى لو كان في الشهر الجاي)
 function wkDates(){const t=new Date(TD.y,TD.m-1,TD.d);while(![4,5,6].includes(t.getDay()))t.setDate(t.getDate()+1);const r=[];while([4,5,6].includes(t.getDay())){r.push(new Date(t));t.setDate(t.getDate()+1)}return r}
-const stAt=(p,t)=>{const v=(p.ms[mkOf(t.getFullYear(),t.getMonth()+1)]||{})[t.getDate()]||'B';return p.one?one1(v):v};
+const stAt=(p,t)=>{const v=day1((p.ms[mkOf(t.getFullYear(),t.getMonth()+1)]||{})[t.getDate()]);return p.one?one1(v):v};
 function wkDays(){return wkDates().filter(t=>t.getMonth()+1===M&&t.getFullYear()===Y).map(t=>t.getDate())}
 function rcard(p,extra=''){
   const fp=fromP(p);

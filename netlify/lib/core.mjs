@@ -94,7 +94,7 @@ export const labelsOf = (acct) => ({ ...(acct?.label && acct?.pool ? { [acct.poo
 
 const MONTH_RE = /^20\d\d-(0[1-9]|1[0-2])$/;
 
-// الجدول: { "2026-12": { "18": "M", "25": "X" } }  — M محجوز صباحي، S محجوز مسائي، X محجوز الفترتين، C مغلق
+// الجدول: { "2026-12": { "18": "M", "25": "X" } }  — M محجوز صباحي، S محجوز مسائي، X محجوز الفترتين
 export function cleanMonths(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const out = {};
@@ -111,7 +111,7 @@ export function cleanMonths(input) {
       if (!Number.isInteger(n) || n < 1 || n > days) return null;
       if (v === "B") continue;
       if (!["S", "M", "X", "C"].includes(v)) return null;
-      out[mk][String(n)] = v;
+      out[mk][String(n)] = v === "C" ? "X" : v; // "مغلق" انشالت: اليوم المغلق ينحفظ محجوز
     }
   }
   return out;
@@ -202,6 +202,7 @@ export function cleanPrices(x) {
     if (!hr) return null;
     out.flex = 1; out.hr = hr; out.hh = hrs(x.hh);
   }
+  out.xh = money(x.xh); // سعر الساعة الإضافية
   out.note = String(x.note ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
   return out;
 }

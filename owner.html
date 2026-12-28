@@ -113,6 +113,7 @@
       <div id="spl" class="spl"></div>
       <button type="button" class="btn gh sm" id="spAdd">+ إضافة يوم خاص</button>
       <div class="prr one" style="margin-top:16px"><span>مبلغ التأمين</span><span class="cur"><input class="inp" data-p="ins" inputmode="decimal" dir="ltr" maxlength="7" placeholder="اختياري"><i>د.ب</i></span></div>
+      <div class="prr one" style="margin-top:10px"><span>الساعة الإضافية</span><span class="cur"><input class="inp" data-p="xh" inputmode="decimal" dir="ltr" maxlength="7" placeholder="اختياري"><i>د.ب</i></span></div>
       <h3 class="prt">نظام الحجز والأوقات</h3>
       <div class="mseg" id="perB" role="group" aria-label="نظام الحجز" style="margin-top:8px"><button type="button" data-per="2">فترتين</button><button type="button" data-per="1">فترة وحدة</button></div>
       <p class="note" id="perN" style="margin-top:8px"></p>
@@ -256,15 +257,16 @@ const vis=(d,s)=>s==='B'&&HOL.has(d)?'H':s; // الإجازة الرسمية ت�
 const LBL=(s,d)=>{const v=vis(d,s);return pool.one&&v==='X'?'محجوز':KC[v].sh};
 const LT=s=>pool.one&&s==='X'?'محجوز':KC[s].t;
 function drawKey(){
-  const k=(pool.one?['B','X','C','H']:['B','M','S','X','C','H']);
+  const k=(pool.one?['B','X','H']:['B','M','S','X','H']);
   $('key').innerHTML=k.map(c=>`<span><i class="s-${c}"></i>${c==='B'&&pool.one?'متاح':LT(c)}</span>`).join('');
 }
 // فترة وحدة: أي حجز قديم (صباح أو مساء) يبقى حاجز اليوم
-const st=d=>{const v=a[d]||'B';return pool.one&&(v==='S'||v==='M')?'X':v};
+const st=d=>{const v=a[d]==='C'?'X':a[d]||'B';return pool.one&&(v==='S'||v==='M')?'X':v};
 // تفاصيل الحجز تبقى ظاهرة لو تغيّر النظام بين فترة وحدة وفترتين
 function recOf(d,k){const b=bk[d];if(!b)return;if(b[k])return b[k];
-  if(k==='A'){const s=b.S,m=b.M;if(s&&m){const x={...s};x.t=[s.t,'المساء: '+[m.n,m.p,m.s,m.tot&&'الكلي '+m.tot,m.d&&'المقدم '+m.d,m.t].filter(Boolean).join(' · ')].filter(Boolean).join('\n').slice(0,300);return x}return s||m}
-  if(k==='S'&&b.A)return b.A}
+  if(k==='A'){const s=b.S,m=b.M;if(s&&m){const x={...s};x.t=[s.t,'المساء: '+[m.n,m.p,m.s,m.tot&&'الكلي '+m.tot,m.d&&'المقدم '+m.d,m.t].filter(Boolean).join(' · ')].filter(Boolean).join('\n').slice(0,300);return x}if(s||m)return s||m}
+  if(k==='S'&&b.A)return b.A;
+  if(b.C&&k!=='M')return {n:'',p:'',s:'',t:b.C.t||'',d:'',tot:''}} // سبب إغلاق قديم يطلع كملاحظة
 // الفترات المحجوزة في يوم: S صباح، M مساء، A اليوم كامل
 const PERS=()=>pool.one?['A']:['S','M'];
 const PNAME={S:'الفترة الصباحية',M:'الفترة المسائية',get A(){return pool&&pool.oneSet?'فترة الحجز':'اليوم كامل'}};
@@ -295,7 +297,6 @@ function openDay(d){
   const t={};for(const k of PERS())t[k]={on:booked(d,k),...(recOf(d,k)||{n:'',p:'',s:'',t:'',d:'',tot:''})};
   DD={d,t};
   $('ddh').textContent=DW[new Date(Y,M-1,d).getDay()]+' '+d+' '+MN[M-1];
-  DD.closed=st(d)==='C';DD.cr=bk[d]?.C?.t||'';
   $('ddp').innerHTML=(HOL.has(d)?'<p class="holn">هذا اليوم إجازة رسمية، ويطلع بالوردي إذا كان متاح.</p>':'')+PERS().map(k=>`<section class="per" data-k="${k}">
     <div class="ph2"><b>${PNAME[k]}</b><div class="tg"><button type="button" data-on="0">${ic('ok')}متوفر</button><button type="button" data-on="1">${ic('x')}محجوز</button></div></div>
     <div class="bf">
@@ -308,17 +309,16 @@ function openDay(d){
       <label class="f">المقدم (العربون)<span class="cur"><input class="inp" data-f="d" inputmode="decimal" dir="ltr" maxlength="9" autocomplete="off"><i>د.ب</i></span></label>
       <div class="f rem"><span>الباقي</span><b data-rem>—</b></div></div>
       <label class="f">ملاحظات<textarea class="inp" data-f="t" maxlength="300" rows="2" placeholder="مثلاً: دفع العربون، عدد الأشخاص…"></textarea></label>
-    </div></section>`).join('')+`<div class="dayc"><span>إغلاق اليوم</span><div class="tg"><button type="button" data-cl="0">${ic('ok')}مفتوح</button><button type="button" data-cl="1">${ic('x')}مغلق</button></div></div><div class="clr"><label class="f">سبب الإغلاق<input class="inp" data-cr maxlength="100" placeholder="مثلاً صيانة" autocomplete="off"></label><div class="chips"><button type="button" data-crq="صيانة">صيانة</button></div><p class="note">السبب لك انت بس. الزبون يشوف بس إن اليوم مغلق.</p></div>`;
-  for(const k of PERS())fillPer(k);fillClosed();
+    </div></section>`).join('');
+  for(const k of PERS())fillPer(k);
   if(!$('dd').open)$('dd').showModal();
 }
-openDay.re=()=>{const keep=DD;keep.cr=$('ddp').querySelector('[data-cr]')?.value??keep.cr;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k);fillClosed()};
+openDay.re=()=>{const keep=DD;openDay(keep.d);DD=keep;for(const k of PERS())fillPer(k)};
 const FF=['n','p','s','t','d','tot'];
 const num=v=>{const x=parseFloat(String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d.]/g,''));return isNaN(x)?null:x};
 const bd=v=>(Math.round(v*1000)/1000).toString();
 function remOf(b){const t=num(b.tot),d=num(b.d);return t==null?null:t-(d||0)}
 function showRem(sec){const r=remOf({tot:sec.querySelector('[data-f="tot"]').value,d:sec.querySelector('[data-f="d"]').value});const el=sec.querySelector('[data-rem]');el.textContent=r==null?'—':bd(r)+' د.ب';el.classList.toggle('neg',r!=null&&r<0)}
-function fillClosed(){const cr=$('ddp').querySelector('.clr');cr.hidden=!DD.closed;cr.querySelector('[data-cr]').value=DD.cr||'';for(const q of cr.querySelectorAll('[data-crq]'))q.setAttribute('aria-pressed',String(q.dataset.crq===(DD.cr||'')));for(const b of $('ddp').querySelectorAll('[data-cl]'))b.setAttribute('aria-pressed',String((b.dataset.cl==='1')===DD.closed));for(const sec of $('ddp').querySelectorAll('.per'))sec.hidden=DD.closed}
 function fillPer(k){
   const sec=$('ddp').querySelector(`[data-k="${k}"]`),v=DD.t[k];
   for(const b of sec.querySelectorAll('[data-on]'))b.setAttribute('aria-pressed',String(b.dataset.on==='1'===v.on));
@@ -330,8 +330,6 @@ function fillPer(k){
 function srcChips(sec){const v=sec.querySelector('[data-f="s"]').value;for(const c of sec.querySelectorAll('[data-src]'))c.setAttribute('aria-pressed',String(c.dataset.src===v))}
 function readPer(k){const sec=$('ddp').querySelector(`[data-k="${k}"]`);for(const f of FF)DD.t[k][f]=sec.querySelector(`[data-f="${f}"]`).value}
 $('ddp').addEventListener('click',e=>{
-  const crq=e.target.closest('[data-crq]');if(crq){DD.cr=DD.cr===crq.dataset.crq?'':crq.dataset.crq;fillClosed();return}
-  const cl=e.target.closest('[data-cl]');if(cl){for(const k of PERS())readPer(k);DD.closed=cl.dataset.cl==='1';fillClosed();return}
   const sec=e.target.closest('.per');if(!sec)return;const k=sec.dataset.k;
   const on=e.target.closest('[data-on]'),src=e.target.closest('[data-src]'),cp=e.target.closest('[data-cp]');
   if(on){readPer(k);DD.t[k].on=on.dataset.on==='1';fillPer(k);if(k==='S'&&DD.t.M)fillPer('M');if(DD.t[k].on)sec.querySelector('[data-f="n"]').focus()}
@@ -340,16 +338,14 @@ $('ddp').addEventListener('click',e=>{
   if(src){const i=sec.querySelector('[data-f="s"]');i.value=i.value===src.dataset.src?'':src.dataset.src;srcChips(sec)}
   if(cp){readPer('S');readPer('M');for(const f of FF)DD.t.M[f]=DD.t.S[f];fillPer('M')}
 });
-$('ddp').addEventListener('input',e=>{if(e.target.hasAttribute('data-cr')){DD.cr=e.target.value;for(const q of $('ddp').querySelectorAll('[data-crq]'))q.setAttribute('aria-pressed',String(q.dataset.crq===DD.cr.trim()));return}
-  const f=e.target.dataset.f,sec=e.target.closest('.per');if(f==='s')srcChips(sec);if(f==='d'||f==='tot')showRem(sec)});
+$('ddp').addEventListener('input',e=>{  const f=e.target.dataset.f,sec=e.target.closest('.per');if(f==='s')srcChips(sec);if(f==='d'||f==='tot')showRem(sec)});
 $('ddok').onclick=()=>{
   const {d,t}=DD;for(const k of PERS())readPer(k);
-  let s;if(DD.closed)s='C';else if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
+  let s;if(pool.one)s=t.A.on?'X':'B';else{const sb=t.S.on,mb=t.M.on;s=sb&&mb?'X':sb?'M':mb?'S':'B'}
   if(s==='B')delete a[d];else a[d]=s;
   const rec={};for(const k of PERS()){const v=t[k];const r={n:v.n.trim(),p:v.p.trim(),s:v.s.trim(),t:v.t.trim(),d:v.d.trim(),tot:v.tot.trim()};if(v.on&&Object.values(r).some(Boolean))rec[k]=r;
     if(v.on&&r.s&&!SRC().includes(r.s)){mySrc=[...mySrc,r.s].slice(-30);saveSrc()}}
-  if(DD.closed){const r=(DD.cr||'').trim();if(r)bk[d]={C:{t:r}};else delete bk[d]}
-  else if(Object.keys(rec).length)bk[d]=rec;else delete bk[d];
+  if(Object.keys(rec).length)bk[d]=rec;else delete bk[d];
   $('dd').close();draw();bar();
 };
 $('ddx').onclick=()=>$('dd').close();
@@ -360,11 +356,10 @@ $('mseg').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(
 // ===== قائمة الحجوزات الجاية =====
 function drawList(){
   const rows=[];
-  for(let d=START;d<=DAYS;d++){if(st(d)==='C'){rows.push({d,k:'C',b:bk[d]?.C});continue}for(const k of PERS())if(booked(d,k))rows.push({d,k,b:recOf(d,k)})}
-  const nb=rows.filter(r=>r.k!=='C').length;
+  for(let d=START;d<=DAYS;d++){for(const k of PERS())if(booked(d,k))rows.push({d,k,b:recOf(d,k)})}
+  const nb=rows.length;
   $('bkn').textContent=nb?nb+(nb===1?' حجز':' حجوزات'):'';
   $('bkl').innerHTML=rows.length?rows.map(({d,k,b})=>{
-    if(k==='C')return `<li class="cld"><button class="bd" data-od="${d}"><span class="dt"><b>${d}</b><small>${DW[new Date(Y,M-1,d).getDay()]}</small></span><span class="bi"><b>مغلق</b><small>${b?.t?esc(b.t):'بدون سبب'}</small></span></button></li>`;
     const tel=b?.p?b.p.replace(/[^\d+]/g,''):'',wn=tel.replace(/^\+/,'').replace(/^00/,''),wnum2=wn.length===8?'973'+wn:wn;
     return `<li><button class="bd" data-od="${d}"><span class="dt"><b>${d}</b><small>${DW[new Date(Y,M-1,d).getDay()]}</small></span>
       <span class="bi"><b>${b?.n?esc(b.n):`<span class="mutd">${b?'بدون اسم':'بدون تفاصيل، اضغط عشان تضيف'}</span>`}</b><small>${PNAME[k]}${b?.s?' · '+esc(b.s):''}</small>${b&&(b.tot||b.d)?`<small class="mn">${b.tot?'الكلي '+esc(b.tot):''}${b.d?(b.tot?' · ':'')+'المقدم '+esc(b.d):''}${remOf(b)!=null?' · <b>الباقي '+bd(remOf(b))+' د.ب</b>':' د.ب'}</small>`:''}${b?.t?`<small class="nt">${esc(b.t)}</small>`:''}</span></button>
@@ -393,13 +388,12 @@ $('sb').onclick=save;
 addEventListener('beforeunload',e=>{if(pool&&!$('dash').hidden&&(dirty()||prDirty)){e.preventDefault();e.returnValue=''}});
 
 function msg(){
-  const av=[],bk=[],cl=[];
+  const av=[],bk=[];
   for(let d=START;d<=DAYS;d++){const s=st(d),dn=DW[new Date(Y,M-1,d).getDay()]+' '+d+'/'+M+(HOL.has(d)?' (إجازة رسمية)':'');
-    if(s==='X')bk.push(d);else if(s==='C')cl.push(d);else av.push('• '+dn+(pool.one?'':': '+({B:'الفترتين متاحة',S:'الصباح متاح',M:'المساء متاح'})[s]));}
+    if(s==='X')bk.push(d);else av.push('• '+dn+(pool.one?'':': '+({B:'الفترتين متاحة',S:'الصباح متاح',M:'المساء متاح'})[s]));}
   let t='📅 جدول '+NAME()+' – '+MN[M-1]+' '+Y+'\n';
   t+='\n✅ الأيام المتوفرة:\n'+(av.length?av.join('\n'):'كل الأيام محجوزة');
   if(bk.length)t+='\n\n🔴 محجوز: '+bk.join('، ');
-  if(cl.length)t+='\n⚫ مغلق: '+cl.join('، ');
   t+='\n\nللحجز والتفاصيل:\n'+location.origin+'/';
   return t;
 }
@@ -491,7 +485,7 @@ async function makeImg(){
     c.font=`600 23px ${FB}`;c.fillText(LBL(st0,d),x+cw/2,y+98);
   }
   // دليل الألوان
-  const keys=pool.one?['B','X','C','H']:['B','M','S','X','C','H'];
+  const keys=pool.one?['B','X','H']:['B','M','S','X','H'];
   const lg=keys.map(k=>[k,k==='B'&&pool.one?'متاح':LT(k)]);
   c.font=`600 25px ${FB}`;c.textAlign='right';
   const per=3,rowsL=[lg.slice(0,per),lg.slice(per)].filter(r=>r.length);
@@ -543,8 +537,8 @@ function prLoad(x){
   }
   PR.r=PR.r||{};PR.h=PR.h||{};PR.sp=PR.sp||[];
   if(pool.one0===undefined)pool.one0=!!pool.one;
-  PR.per=PR.per||(pool.one0?'1':'2');PR.flex=PR.flex?1:0;PR.hr=PR.hr||'';PR.hh=PR.hh||'';
-  const was=!!pool.one;pool.one=PR.per==='1';pool.oneSet=!!(x&&x.per);
+  PR.per=PR.per||(pool.one0?'1':'2');if(!x?.per&&pool.flex)PR.flex=1,PR.hr=String(pool.flex.hr||''),PR.hh=String(pool.flex.hh||'');PR.flex=PR.flex?1:0;PR.hr=PR.hr||'';PR.hh=PR.hh||'';PR.xh=PR.xh??String(pool.xh||'');
+  const was=!!pool.one;pool.one=PR.per==='1';pool.oneSet=!!((x&&x.per)||pool.flex);
   if(was!==pool.one&&!$('dash').hidden){drawKey();draw()}
   for(const [k] of PERT())if(!PR[k])PR[k]=['',''];
   PR0=JSON.stringify(prClean());prDirty=!x&&!!(PR.r.v||PR.h.v);prDraw();
@@ -604,9 +598,11 @@ function prRows(){
 const t12=v=>{if(!/^\d\d:\d\d$/.test(v||''))return '';let [h,m]=v.split(':').map(Number);const p=h===0?'منتصف الليل':h<12?'صباحاً':h===12?'ظهراً':h<17?'عصراً':'مساءً';return (h===0?12:h>12?h-12:h)+(m?':'+String(m).padStart(2,'0'):'')+' '+p};
 const hrsT=n=>n+(n>=3&&n<=10?' ساعات':' ساعة');
 function prTimes(){const r=[];if(PR.per==='1'&&PR.flex&&+PR.hr){if(+PR.hh&&+PR.hh!==+PR.hr)r.push('الأيام العادية: '+hrsT(+PR.hr)+' تختارون وقتها','الويكند والإجازات: '+hrsT(+PR.hh)+' تختارون وقتها');else r.push('مدة الحجز '+hrsT(+PR.hr)+' تختارون وقتها')}for(const [k,n] of PERT()){const a=PR[k];if(a&&t12(a[0])&&t12(a[1]))r.push(n+': من '+t12(a[0])+' إلى '+t12(a[1]))}if(PR.note)r.push(PR.note);return r}
+const XH=()=>+PR.xh||0;
 function prMsg(){
   let t='💰 أسعار '+NAME()+'\n';
   for(const [n,o] of prRows())t+='\n• '+n+': '+MO(o);
+  if(XH())t+='\n• الساعة الإضافية: '+PR.xh+' دينار';
   if(+PR.ins)t+='\n• مبلغ التأمين: '+PR.ins+' دينار';
   const tm=prTimes();if(tm.length)t+='\n\n⏰ الأوقات:\n'+tm.map(x=>'• '+x).join('\n');
   t+='\n\nللحجز والتفاصيل:\n'+location.origin+'/';return t;
@@ -615,7 +611,7 @@ function prMsg(){
 async function makePrImg(){
   await loadFonts();
   const rows=prRows(),tm=prTimes(),W=1080,P=56,HEAD=250,RH=112;
-  const H=HEAD+40+rows.length*(RH+14)+(+PR.ins?RH:0)+(tm.length?90+tm.length*52:0)+50;
+  const H=HEAD+40+rows.length*(RH+14)+(+PR.ins?RH+14:0)+(XH()?RH+14:0)+(tm.length?90+tm.length*52:0)+50;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const c=cv.getContext('2d');c.direction='rtl';c.textBaseline='middle';
   c.fillStyle='#f3f5fa';c.fillRect(0,0,W,H);
@@ -636,6 +632,7 @@ async function makePrImg(){
     y+=RH+14;
   };
   for(const [n,o] of rows)row(n,o);
+  if(XH())row('الساعة الإضافية',null,PR.xh);
   if(+PR.ins)row('مبلغ التأمين',null,PR.ins);
   if(tm.length){y+=30;c.textAlign='center';c.fillStyle='#0f2759';c.font=`800 36px ${FA}`;c.fillText('الأوقات',W/2,y+10);y+=60;
     c.fillStyle='#33405e';c.font=`600 28px ${FB}`;for(const t of tm){fitText(c,t,W-2*P,28,600,FB);c.fillText(t,W/2,y);y+=52}}
