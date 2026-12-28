@@ -194,6 +194,14 @@ export function cleanPrices(x) {
     const a = x[k];
     if (Array.isArray(a) && a.length === 2 && TIME_RE.test(a[0]) && TIME_RE.test(a[1])) out[k] = [a[0], a[1]];
   }
+  // نظام الحجز: per "1" فترة وحدة، "2" فترتين. flex: الزبون يختار الوقت، hr عدد الساعات في اليوم العادي و hh في الويكند
+  if (x.per === "1" || x.per === "2") out.per = x.per;
+  if (out.per === "1" && x.flex) {
+    const hrs = (v) => { const n = Math.round(+money(v)); return n >= 1 && n <= 24 ? String(n) : ""; };
+    const hr = hrs(x.hr);
+    if (!hr) return null;
+    out.flex = 1; out.hr = hr; out.hh = hrs(x.hh);
+  }
   out.note = String(x.note ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
   return out;
 }
