@@ -249,6 +249,23 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .vid .igp{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:rgba(7,15,34,.72);backdrop-filter:blur(8px);color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
 .vid .igp svg{width:16px;height:16px;fill:currentColor}
 .vid.has:hover .po{filter:brightness(1.05)}
+/* معرض الاستراحة: الفيديو أول شي وبعده الصور */
+.gw{position:relative;background:#070f22}
+.gl{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gl::-webkit-scrollbar{display:none}
+.gl>*{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.gw.on .vid{height:min(64vh,460px);aspect-ratio:auto}
+.phs{position:relative;margin:0;height:min(64vh,460px);display:grid;place-items:center;overflow:hidden;background:#070f22}
+.phs .po{position:relative;display:block;width:100%;height:min(64vh,460px);object-fit:contain}
+.phs .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.5)}
+.phs figcaption{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:999px;background:rgba(7,15,34,.72);color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.gn{position:absolute;top:50%;margin-top:-22px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(7,15,34,.55);color:#fff;display:grid;place-items:center}
+.gn.p{right:10px}.gn.n{left:10px}.gn[hidden],.gc2[hidden]{display:none}
+.gc2{position:absolute;top:20px;right:14px;z-index:2;padding:3px 12px;border-radius:999px;background:rgba(7,15,34,.6);color:#fff;font-size:13px;font-weight:600}
+.gt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 22px 0;padding:5px;border-radius:16px;background:var(--soft)}
+.gt[hidden]{display:none}
+.gt button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:700;color:var(--mut)}
+.gt button[aria-pressed=true]{background:var(--navy);color:#fff}
 .vid.off{cursor:default}.vid.off .bt{opacity:.5}
 .xb{position:absolute;top:12px;inset-inline-end:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(7,15,34,.45);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .db{padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px}
@@ -529,7 +546,13 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 </dialog>
 <dialog id="dlg" aria-labelledby="dName">
   <button class="xb" id="dClose" aria-label="إغلاق"></button>
-  <a class="vid" id="dVid" target="_blank" rel="noopener"></a>
+  <div class="gw" id="gw">
+    <div class="gl" id="gl" tabindex="-1"><a class="vid" id="dVid" target="_blank" rel="noopener"></a></div>
+    <span class="gc2" id="gCnt" hidden></span>
+    <button class="gn p" id="gPrev" aria-label="السابق" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="gn n" id="gNext" aria-label="التالي" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  </div>
+  <div class="gt" id="gt" hidden></div>
   <div class="db" id="dBody"></div>
 </dialog>
 <script>const KAF={url:'https://hqjggytrwldwnamufqzs.supabase.co',anon:'sb_publishable_AfmH_rN0B1_0TXz44-JpwA_f6iOW28W'};</script>
@@ -549,7 +572,7 @@ setM(0);
 let act=pools.filter(p=>!p.e);
 
 // icons
-const P={cal:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pause:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',sofa:'<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18h-17z"/><path d="M6 18v2M18 18v2"/>',bed:'<path d="M3 18V7M3 13h18v5M21 18v-3.5a3 3 0 0 0-3-3h-7v1.5"/><circle cx="7" cy="10.5" r="1.8"/>',chef:'<path d="M7 14a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14v5H7z"/><path d="M7 16.5h10"/>',drop:'<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',phone:'<path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.3 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',tent:'<path d="M12 4 3 20h18z"/><path d="M12 4v16M9 20l3-6 3 6"/>',tag:'<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.5"/>',day:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect x="7" y="13" width="4" height="4" rx="1"/>'};
+const P={photo:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 5 4"/>',cal:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pause:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',sofa:'<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18h-17z"/><path d="M6 18v2M18 18v2"/>',bed:'<path d="M3 18V7M3 13h18v5M21 18v-3.5a3 3 0 0 0-3-3h-7v1.5"/><circle cx="7" cy="10.5" r="1.8"/>',chef:'<path d="M7 14a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14v5H7z"/><path d="M7 16.5h10"/>',drop:'<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',phone:'<path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.3 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',tent:'<path d="M12 4 3 20h18z"/><path d="M12 4v16M9 20l3-6 3 6"/>',tag:'<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.5"/>',day:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect x="7" y="13" width="4" height="4" rx="1"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 
 // logo
@@ -671,8 +694,33 @@ function openP(i){
    ${p.times?grp('أوقات الدخول والخروج','clock',p.times):''}
    ${p.d&&p.d.length?`<div class="gps">${p.d.map(g=>grp(g.t,g.i,g.x)).join('')}</div>`:`<div><h4 class="hh">تفاصيل الاستراحة</h4><div class="soon">${p.v?'التفاصيل كاملة موجودة في الفيديو، اضغط عليه للمشاهدة.':'التفاصيل قريباً'}</div></div>`}`;
   renderPK();
+  gallery(p);
   $('dlg').showModal();
+  $('gl').scrollTo({left:0,behavior:'instant'});gsync(0);
 }
+// معرض الصور: pics في pools.js = [[مسار الصورة، الوصف]، ...]. الاستراحة اللي ما لها صور يبقى لها الفيديو بس
+// NV=1: ما لها فيديو، فتبدأ بالصور على طول
+let GI=0,NV=0;
+function gallery(p){
+  const x=p.pics||[],g=$('gl');NV=!p.v&&x.length?1:0;$('dVid').style.display=NV?'none':'';
+  g.querySelectorAll('.phs').forEach(e=>e.remove());
+  g.insertAdjacentHTML('beforeend',x.map(([s,t])=>`<figure class="phs"><span class="bg" style="background-image:url('${esc(s)}')"></span><img class="po" src="${esc(s)}" alt="${esc(t)} - ${esc(p.n)}"><figcaption>${esc(t)}</figcaption></figure>`).join(''));
+  $('gw').classList.toggle('on',!!x.length);$('gt').hidden=!x.length||!!NV;
+  $('gt').innerHTML=`<button data-g="0">${ic('play')}الفيديو</button><button data-g="1">${ic('photo')}الصور (${x.length})</button>`;
+}
+function gsync(k){
+  GI=k;const n=$('gl').children.length-1-NV;
+  $('gPrev').hidden=k<1;$('gNext').hidden=k>=n;
+  $('gCnt').hidden=k+NV<1;$('gCnt').textContent=(k+NV)+' من '+(n+NV);
+  [...$('gt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(k?1:0)));
+}
+// الصفحة من اليمين لليسار، فالتمرير بالسالب
+const ggo=k=>{const g=$('gl'),n=g.children.length-1-NV;k=Math.max(0,Math.min(n,k));g.scrollTo({left:-k*g.clientWidth,behavior:Math.abs(k-GI)>1||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
+$('gl').addEventListener('scroll',()=>{const g=$('gl');if(!g.clientWidth)return;const k=Math.round(Math.abs(g.scrollLeft)/g.clientWidth);if(k!==GI)gsync(k)},{passive:true});
+$('gPrev').addEventListener('click',()=>ggo(GI-1));
+$('gNext').addEventListener('click',()=>ggo(GI+1));
+$('gt').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)ggo(+b.dataset.g)});
+$('dlg').addEventListener('keydown',e=>{if($('gt').hidden||e.target.closest('input,textarea,select'))return;const s=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(s){e.preventDefault();ggo(GI+s)}});
 let PK={};
 // طلب الحجز من الموقع (فورم + طلباتي + تيليجرام) موقّف مؤقتاً، والحجز على الواتساب.
 // للرجوع: خلّ BOOK_ONLINE=true بس. الكود كامل موجود هني، ونسخة محفوظة في فرع backup/booking-request
