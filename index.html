@@ -675,7 +675,7 @@ let PK={};
 // للرجوع: خلّ BOOK_ONLINE=true بس. الكود كامل موجود هني، ونسخة محفوظة في فرع backup/booking-request
 function priceOf(p,d,per){
   const wd=new Date(Y,M-1,d).getDay();
-  if(p.dayRate){const [v,t]=p.dayRate[wd];return {v,t,ins:p.rate?.ins}}
+  if(p.dayRate){const h=HOL.has(d)&&wd<4,[v,t]=p.dayRate[h?6:wd];return {v,t:h?t.replace(/^السبت/,'إجازة رسمية'):t,ins:p.rate?.ins}} // الإجازة الرسمية وسط الأسبوع بسعر السبت
   if(!p.rate)return null;
   const R=p.rate;
   const sp=R.sp&&R.sp[isoD(d)];
