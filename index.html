@@ -56,6 +56,7 @@ aside{background:linear-gradient(170deg,#13306d,#0a1a3d 70%);color:#fff;padding:
 .brand .tl{margin:10px 0 0;font-size:13px;line-height:1.6;color:#b9c5e3}
 .brand .en{font-family:Alexandria,sans-serif;font-size:13px;font-weight:600;color:#aab6d6;direction:ltr;text-align:end;letter-spacing:.06em}
 nav{display:flex;flex-direction:column;gap:6px}
+nav button[hidden]{display:none!important}
 nav button{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:14px;color:#c8d2ea;font-weight:600;transition:background .2s,color .2s,transform .12s}
 nav button:hover{background:rgba(255,255,255,.07);color:#fff}
 nav button[aria-current=page]{background:#fff;color:var(--navy);box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
@@ -567,6 +568,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const split=n=>{const m=String(n).match(/^(.*?)\s*\((\d+)\)\s*$/);return m?{t:m[1],c:m[2]}:{t:n,c:''}};
 const chip=t=>`<i class="chip ${t==='مساء'?'pm':t==='صباح'?'am':'ok'}">${ic(t==='مساء'?'moon':t==='صباح'?'sun':'ok')}${t}</i>`;
 let sel=new Set([TODAY]),f='any';
+const BOOK_ONLINE=false; // true = طلب الحجز من الموقع، false = طلب الحجز على الواتساب
 const $=id=>document.getElementById(id);
 
 P.users='<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.2a4.8 4.8 0 0 1 6 4.8"/>';
@@ -583,6 +585,7 @@ $('tabHome').innerHTML=ic('home')+'الرئيسية';
 $('tabCal').innerHTML=ic('cal')+'التقويم<span class="cnt">'+act.length+'</span>';
 $('tabAll').innerHTML=ic('search')+'<span class="t">البحث والفلترة</span><span class="ts">البحث</span><span class="cnt">'+pools.length+'</span>';
 $('tabReq').innerHTML=ic('list')+'طلباتي';
+{let had=false;try{had=JSON.parse(localStorage.getItem('kafReqs')||'[]').length>0}catch{}$('tabReq').hidden=!BOOK_ONLINE&&!had} // اللي عنده طلب قديم يقدر يتابعه
 $('tabPools').innerHTML=ic('grid')+'<span class="t">جداول الاستراحات</span><span class="ts">الجداول</span><span class="cnt">'+pools.length+'</span>';
 }
 tabs();
@@ -666,6 +669,8 @@ function openP(i){
   $('dlg').showModal();
 }
 let PK={};
+// طلب الحجز من الموقع (فورم + طلباتي + تيليجرام) موقّف مؤقتاً، والحجز على الواتساب.
+// للرجوع: خلّ BOOK_ONLINE=true بس. الكود كامل موجود هني، ونسخة محفوظة في فرع backup/booking-request
 function priceOf(p,d,per){
   const wd=new Date(Y,M-1,d).getDay();
   if(p.dayRate){const [v,t]=p.dayRate[wd];return {v,t,ins:p.rate?.ins}}
@@ -695,7 +700,8 @@ function renderPK(){
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
-    acts=PK.done?PK.done:`<div class="pa"><button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button><a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.</p>`);}
+    const bookMsg=`السلام عليكم، بغيت أحجز ${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${{S:'الصباحية',M:'المسائية',A:'اليوم كامل'}[PK.per]}`;
+    acts=PK.done?PK.done:`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">${BOOK_ONLINE?'«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.':'«طلب حجز» يفتح لك الواتساب برسالة جاهزة، وأنت بس ترسلها.'}</p>`);}
   $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4>${mseg('pkm')}<p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول '+MN[M-1]+'.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
 }
 // ===== طلب الحجز (يوصل لصاحب الاستراحة على تليجرام عن طريق كاف) =====
