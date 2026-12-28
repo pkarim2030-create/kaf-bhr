@@ -365,6 +365,9 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .pa .btn svg.i{width:22px;height:22px}
 .pa .btn.gh{background:var(--card);border:2px solid var(--acc);color:var(--acc)}
 .pa.one{grid-template-columns:minmax(0,1fr)}
+.cta2 .pa{margin-top:0}.cta2 .tl{margin-top:10px;width:100%;text-decoration:none}
+.need{display:flex;align-items:center;gap:8px;margin:10px 0;padding:12px 14px;border-radius:14px;background:light-dark(#fde8e8,#3b1620);color:light-dark(#a3242f,#ffb3b9);font-weight:700;font-size:14.5px;line-height:1.5;scroll-margin-top:16px;animation:in .3s}
+.need svg.i{width:20px;height:20px}
 .pa .btn{text-decoration:none}
 .pq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--mut);animation:in .3s}
 .pq span{display:inline-flex;align-items:center;gap:5px}
@@ -569,7 +572,7 @@ const dname=d=>dows[new Date(Y,M-1,d).getDay()];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const split=n=>{const m=String(n).match(/^(.*?)\s*\((\d+)\)\s*$/);return m?{t:m[1],c:m[2]}:{t:n,c:''}};
 const chip=t=>`<i class="chip ${t==='مساء'?'pm':t==='صباح'?'am':'ok'}">${ic(t==='مساء'?'moon':t==='صباح'?'sun':'ok')}${t}</i>`;
-let sel=new Set([TODAY]),f='any';
+let sel=new Set([TODAY]),f='any',selU=false; // selU: الزبون اختار اليوم بنفسه
 const BOOK_ONLINE=false; // true = طلب الحجز من الموقع، false = طلب الحجز على الواتساب
 const $=id=>document.getElementById(id);
 
@@ -578,9 +581,9 @@ P.list='<path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1"/><c
 P.fire='<path d="M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.5 2.6-5.6 3.8-8.5.9 1.9 2 2.9 3.2 3.4.2-2.3 1-4.4 2.7-6.4.6 3 4.3 5.5 4.3 11.5A6.5 6.5 0 0 1 12 21z"/>';
 // زر التنقل بين الشهرين
 function mseg(id){return `<div class="mseg" role="group" aria-label="الشهر">${MONTHS.map((o,i)=>`<button type="button" data-mi="${i}" aria-pressed="${i===MI}">${MN[o.m-1]} ${o.y}</button>`).join('')}</div>`}
-function goM(i){if(i===MI)return;setM(i);act=pools.filter(p=>!p.e);sel=new Set(MI===0?[TODAY]:[]);
+function goM(i){if(i===MI)return;setM(i);act=pools.filter(p=>!p.e);sel=new Set(MI===0?[TODAY]:[]);selU=false;
   $('calH').textContent=MN[M-1]+' '+Y;$('mtop').innerHTML=mseg();tabs();render();cards();
-  if($('dlg').open&&PK.i!=null){const p=pools[PK.i];PK.d=null;PK.per=null;PK.form=false;PK.done=null;for(let d=FIRST;d<=LAST;d++)if(!NA(st(p,d))){PK.d=d;break}renderPK()}}
+  if($('dlg').open&&PK.i!=null){const p=pools[PK.i];PK.d=null;PK.per=null;PK.form=false;PK.done=null;renderPK()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(b){e.preventDefault();goM(+b.dataset.mi)}});
 function tabs(){
 $('tabHome').innerHTML=ic('home')+'الرئيسية';
@@ -659,10 +662,10 @@ function openP(i){
   v.innerHTML=p.img?`<span class="bg" style="background-image:url('${esc(p.img)}')"></span><img class="po" src="${esc(p.img)}" alt="غلاف فيديو ${esc(p.n)}"><span class="igp">${IG}شاهد الفيديو على Instagram</span>`:`<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg><span class="pl"><span class="bt"><svg viewBox="0 0 24 24">${P.play}</svg></span><b>${p.v?'شاهد فيديو '+esc(p.n):'الفيديو قريباً'}</b>${p.v?`<small>${IG}Instagram</small>`:''}</span>`;
   const days=[...sel].sort((a,b)=>a-b);
   const tel=p.tel||'33311820';
-  PK={i,d:days.find(d=>d>=FIRST&&!NA(st(p,d)))??null,per:null};
+  PK={i,d:selU&&days.length===1&&days[0]>=FIRST&&!NA(st(p,days[0]))?days[0]:null,per:null};
   const grp=(t,i,x)=>`<section class="gp"><h4>${ic(i)}${t}</h4><ul>${x.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`;
   $('dBody').innerHTML=`<div class="dh"><div><h3 id="dName"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>${p.loc?`<div class="loc">${ic('pin')}${esc(p.loc)}</div>`:''}</div>${heart(p)}</div>
-   <div class="cta"><a class="btn pri" href="#pk" id="goPk">${ic('cal')}${p.e?'استفسر عن الاستراحة':'اختر اليوم والفترة'}</a><a class="btn gh" href="tel:+973${esc(tel)}">${ic('phone')}<span dir="ltr">${esc(tel)}</span></a></div>
+   <div class="cta2"><div id="topA"></div><a class="btn gh tl" href="tel:+973${esc(tel)}">${ic('phone')}<span dir="ltr">${esc(tel)}</span></a></div>
    <section class="pk" id="pk"></section>
    ${p.prices?`<div class="prc">${p.prices.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:p.pr?`<div><h4 class="hh">الأسعار</h4><ul class="av"><li>${ic('tag')}<span>${esc(p.pr)}</span></li></ul></div>`:''}
    ${p.times?grp('أوقات الدخول والخروج','clock',p.times):''}
@@ -691,7 +694,7 @@ const perW=(p,k,d)=>k==='S'?'الصباحية':k==='M'?'المسائية':p.flex
 function renderPK(){
   const p=pools[PK.i];if(!p)return;const tel=p.tel||'33311820';
   const wa=t=>`https://wa.me/973${tel}?text=${encodeURIComponent(t)}`;
-  if(p.e){$('pk').innerHTML=`<h4 class="hh">${ic('chat')}الحجز والاستفسار</h4><div class="soon">الجدول قريباً. تقدر تستفسر عن الأيام المتاحة على الواتساب.</div><div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;return}
+  if(p.e){$('topA').innerHTML=`<div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;$('pk').innerHTML=`<h4 class="hh">${ic('chat')}الحجز والاستفسار</h4><div class="soon">الجدول قريباً. تقدر تستفسر عن الأيام المتاحة على الواتساب.</div><div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;return}
   const start=new Date(Y,M-1,1).getDay();
   let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
   for(let d=1;d<=LAST;d++){
@@ -701,14 +704,17 @@ function renderPK(){
   }
   let pers='';
   if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
-    pers=`<div class="pp"><h5>${p.one?'فترة الحجز':'الفترات المتاحة'} يوم ${dname(PK.d)} ${PK.d}/${M}</h5><div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${perT(p,o,PK.d)}</button>`).join('')}</div></div>`;}
-  let acts='',pc='';
+    pers=`<div class="pp"><h5>${p.one?'فترة الحجز':'الفترات المتاحة'} يوم ${dname(PK.d)} ${PK.d}/${M}</h5>${PK.need&&!PK.per?`<p class="need" role="alert">${ic('clock')}باقي الفترة: اضغط عليها عشان نكمل.</p>`:''}<div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${perT(p,o,PK.d)}</button>`).join('')}</div></div>`;}
+  const need=`<div class="pa"><button type="button" class="btn pri" data-need>${ic(BOOK_ONLINE?'ok':'chat')}طلب حجز</button><button type="button" class="btn gh" data-need>${ic('info')}للاستفسار</button></div>`;
+  let top=need,acts=need+`<p class="pnote">حدد التاريخ والفترة من الجدول، وبعدها اضغط «طلب حجز» أو «للاستفسار».</p>`,pc='';
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${p.xh?`<span class="pr2">الساعة الإضافية: <b>${p.xh} دينار</b></span>`:''}${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     const bookMsg=`السلام عليكم، بغيت أحجز ${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}${PK.per==='A'&&p.flex?'\nوقت الدخول: ':''}`;
-    acts=PK.done?PK.done:`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`+(PK.form?bookForm(p,pr):`<p class="pnote">${BOOK_ONLINE?'«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.':'«طلب حجز» يفتح لك الواتساب برسالة جاهزة، وأنت بس ترسلها.'}</p>`);}
-  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4>${mseg('pkm')}<p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول '+MN[M-1]+'.'}</p><div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
+    top=`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`;
+    acts=PK.done?PK.done:top+(PK.form?bookForm(p,pr):`<p class="pnote">${BOOK_ONLINE?'«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.':'«طلب حجز» يفتح لك الواتساب برسالة جاهزة، وأنت بس ترسلها.'}</p>`);}
+  $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4>${mseg('pkm')}${PK.need&&!PK.per&&!PK.d?`<p class="need" role="alert">${ic('cal')}حدد التاريخ والفترة أول: اضغط على اليوم اللي تبيه من الجدول، وبعدها اختر الفترة.</p>`:`<p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول '+MN[M-1]+'.'}</p>`}<div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
+  $('topA').innerHTML=top;
 }
 // ===== طلب الحجز (يوصل لصاحب الاستراحة على تليجرام عن طريق كاف) =====
 const PERAR={S:'صباحية',M:'مسائية',A:'يوم كامل'};
@@ -750,12 +756,12 @@ $('dBody').addEventListener('submit',async e=>{
   }catch(x){err.textContent=x.message;btn.disabled=false;btn.innerHTML=ic('ok')+'إرسال طلب الحجز'}
 });
 $('dBody').addEventListener('click',e=>{
-  const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),g=e.target.closest('#goPk');
+  const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),nd=e.target.closest('[data-need]');
+  if(nd){PK.need=1;renderPK();(PK.d?$('pk').querySelector('.need'):$('pk')).scrollIntoView({behavior:'smooth',block:PK.d?'center':'start'});return}
   const bk=e.target.closest('[data-book]');
   if(bk){PK.form=!PK.form;renderPK();if(PK.form)setTimeout(()=>{$('bf')?.scrollIntoView({behavior:'smooth',block:'center'});$('bfName')?.focus({preventScroll:true})},50);return}
   if(d){PK.d=+d.dataset.pd;PK.per=null;PK.form=false;PK.done=null;renderPK();$('pk').querySelector('.pp')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
   else if(r){PK.per=r.dataset.per;PK.form=false;PK.done=null;renderPK();$('pk').querySelector('.pa')?.scrollIntoView({behavior:'smooth',block:'center'})}
-  else if(g){e.preventDefault();$('pk').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 $('dClose').innerHTML=ic('x');
 $('dClose').addEventListener('click',()=>$('dlg').close());
@@ -766,6 +772,7 @@ document.addEventListener('keydown',e=>{const t=e.target.closest('.pc[data-i],.g
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('.day');if(!b||b.disabled)return;
   const d=+b.dataset.d;
+  selU=true;
   if(e.shiftKey||e.ctrlKey||e.metaKey||sel.size>1||sel.has(d)){sel.has(d)?sel.delete(d):sel.add(d)}else{sel=new Set([d])}
   render();
 });
@@ -926,7 +933,7 @@ function wbFind(){
   $('wbR').innerHTML=`<div class="wbh"><h3>${list.length?`${list.length} متوفر يوم ${dname(d)} ${d}`:'ما فيه متوفر'}${n?` · ${n} أشخاص`:''}</h3><button id="wbX">إخفاء</button></div>`+
    (list.length?`<div class="gal">${list.map(p=>rcard(p,`<div class="pp2">${per(p).map(t=>`<i>${t}</i>`).join('')}</div>`)).join('')}</div>`
    :`<div class="none">${ic('search')}<b>ما لقينا استراحة متوفرة بهالمواصفات</b><span>جرّب يوم ثاني، أو قلل عدد الأشخاص.</span></div>`);
-  sel=new Set([d]);render();
+  sel=new Set([d]);selU=true;render();
   $('wbR').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('wb').addEventListener('submit',e=>{e.preventDefault();wbFind()});
