@@ -725,8 +725,38 @@ function cards(){
 }
 function render(){grid();side();kpis()}
 const IG=document.querySelector('.soc a svg').outerHTML;
+// ===== عدّاد الإحصائيات: أعداد بس، بدون أي بيانات عن الزبون. الأرقام تطلع في لوحة الأدمن =====
+const KS=(()=>{
+  const none={hit(){},fav(){}};
+  try{
+    if(navigator.webdriver||/bot|crawl|spider|preview|lighthouse/i.test(navigator.userAgent)||localStorage.getItem('kafMe'))return none; // جهاز الأدمن ما ينحسب
+    const S=JSON.parse(sessionStorage.getItem('kafSt')||'null')||{s:[...crypto.getRandomValues(new Uint32Array(3))].map(x=>x.toString(36)).join('').slice(0,20).padEnd(8,'0'),x:[]};
+    const keep=()=>{try{sessionStorage.setItem('kafSt',JSON.stringify(S))}catch(_){}};
+    let Q=[],T=0;
+    const send=ping=>{clearTimeout(T);T=0;if(!Q.length&&!ping)return;const b=JSON.stringify({s:S.s,e:Q.splice(0,50)});
+      if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/hit',b)))fetch('/api/hit',{method:'POST',body:b,keepalive:true}).catch(()=>{})};
+    const add=(k,v)=>{const id=k+(k==='h'?'':v||'');if(S.x.includes(id))return;S.x.push(id);keep();Q.push(v?[k,v]:[k]);if(!T)T=setTimeout(send,8000)};
+    const src=()=>{const u=navigator.userAgent,q=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();let h='';try{h=new URL(document.referrer).hostname}catch(_){}
+      if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return 'ap';
+      if(/insta|^ig/.test(q)||/Instagram/.test(u)||/instagram\.com$/.test(h))return 'ig';
+      if(/tiktok/.test(q)||/musical_ly|BytedanceWebview|TikTok|trill/i.test(u)||/tiktok\.com$/.test(h))return 'tt';
+      if(/whatsapp/.test(q)||/whatsapp|^wa\.me$/.test(h))return 'wa';
+      if(/(^|\.)(google|bing|duckduckgo|yahoo)\./.test(h))return 'gg';
+      return 'xx'};
+    const hit=(k,id)=>{if(k==='v')add('o');if(k==='q')add('Q');if(k==='b')add('B');add(k,id);if(k==='q'||k==='b')send()};
+    const fav=ids=>{let c=[];try{c=JSON.parse(localStorage.getItem('kafFavC')||'[]')}catch(_){}
+      const n=ids.filter(x=>x&&!c.includes(x));if(!n.length)return;for(const x of n)add('f',x);try{localStorage.setItem('kafFavC',JSON.stringify([...c,...n]))}catch(_){}};
+    add('h',src());setTimeout(send,1500);
+    let left=10;setInterval(()=>{if(left>0&&document.visibilityState==='visible'){left--;send(1)}},24e4);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send()});
+    addEventListener('pagehide',()=>send());
+    return {hit,fav};
+  }catch(_){return none}
+})();
+$('dBody').addEventListener('click',e=>{const a=e.target.closest('[data-st]');if(a&&pools[PK.i])KS.hit(a.dataset.st,pools[PK.i].id)});
 function openP(i){
   const p=pools[i];if(!p)return;
+  KS.hit('v',p.id);
   const v=$('dVid');
   if(p.v){v.href=p.v;v.classList.remove('off');v.removeAttribute('aria-disabled')}else{v.removeAttribute('href');v.classList.add('off');v.setAttribute('aria-disabled','true')}
   v.classList.toggle('has',!!p.img);
@@ -736,7 +766,7 @@ function openP(i){
   PK={i,d:selU&&days.length===1&&days[0]>=FIRST&&!NA(st(p,days[0]))?days[0]:null,per:null};
   const grp=(t,i,x)=>`<section class="gp"><h4>${ic(i)}${t}</h4><ul>${x.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`;
   $('dBody').innerHTML=`<div class="dh"><div><h3 id="dName"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>${p.loc?`<div class="loc">${ic('pin')}${esc(p.loc)}</div>`:''}</div>${heart(p)}</div>
-   <div class="cta2"><div id="topA"></div><a class="btn gh tl" href="tel:+973${esc(tel)}">${ic('phone')}<span dir="ltr">${esc(tel)}</span></a></div>
+   <div class="cta2"><div id="topA"></div><a class="btn gh tl" data-st="q" href="tel:+973${esc(tel)}">${ic('phone')}<span dir="ltr">${esc(tel)}</span></a></div>
    <section class="pk" id="pk"></section>
    ${p.prices?`<div class="prc">${p.prices.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:p.pr?`<div><h4 class="hh">الأسعار</h4><ul class="av"><li>${ic('tag')}<span>${esc(p.pr)}</span></li></ul></div>`:''}
    ${p.times?grp('أوقات الدخول والخروج','clock',p.times):''}
@@ -792,7 +822,7 @@ const perW=(p,k,d)=>k==='S'?'الصباحية':k==='M'?'المسائية':p.flex
 function renderPK(){
   const p=pools[PK.i];if(!p)return;const tel=p.tel||'33311820';
   const wa=t=>`https://wa.me/973${tel}?text=${encodeURIComponent(t)}`;
-  if(p.e){$('topA').innerHTML=`<div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;$('pk').innerHTML=`<h4 class="hh">${ic('chat')}الحجز والاستفسار</h4><div class="soon">الجدول قريباً. تقدر تستفسر عن الأيام المتاحة على الواتساب.</div><div class="pa one"><a class="btn pri" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;return}
+  if(p.e){$('topA').innerHTML=`<div class="pa one"><a class="btn pri" data-st="q" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;$('pk').innerHTML=`<h4 class="hh">${ic('chat')}الحجز والاستفسار</h4><div class="soon">الجدول قريباً. تقدر تستفسر عن الأيام المتاحة على الواتساب.</div><div class="pa one"><a class="btn pri" data-st="q" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n)}">${ic('chat')}للاستفسار</a></div>`;return}
   const start=new Date(Y,M-1,1).getDay();
   let g=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="h"></div>'.repeat(start);
   for(let d=1;d<=LAST;d++){
@@ -809,7 +839,7 @@ function renderPK(){
     pc=pr?`<div class="pq"><span class="pr1">${ic('tag')}${esc(pr.t)}: <b>${pr.v} دينار</b></span>${p.xh?`<span class="pr2">الساعة الإضافية: <b>${p.xh} دينار</b></span>`:''}${pr.ins?`<span class="pr2">مبلغ التأمين: <b>${pr.ins} دينار</b></span>`:''}</div>`:`<div class="pq none1">${ic('tag')}السعر عند الاستفسار</div>`;
     const info=`${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}`+(pr?`\nالسعر: ${pr.v} دينار`+(pr.ins?` + ${pr.ins} دينار تأمين`:''):'');
     const bookMsg=`السلام عليكم، بغيت أحجز ${p.n}\nالتاريخ: ${dname(PK.d)} ${PK.d}/${M}/${Y}\nالفترة: ${perW(p,PK.per,PK.d)}${PK.per==='A'&&p.flex?'\nوقت الدخول: ':''}`;
-    top=`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`;
+    top=`<div class="pa">${BOOK_ONLINE?`<button class="btn pri" data-book aria-expanded="${!!PK.form}">${ic('ok')}طلب حجز</button>`:`<a class="btn pri" data-st="b" target="_blank" rel="noopener" href="${wa(bookMsg)}">${ic('chat')}طلب حجز</a>`}<a class="btn gh" data-st="q" target="_blank" rel="noopener" href="${wa('السلام عليكم، بغيت أستفسر عن '+info)}">${ic('info')}للاستفسار</a></div>`;
     acts=PK.done?PK.done:top+(PK.form?bookForm(p,pr):`<p class="pnote">${BOOK_ONLINE?'«طلب حجز» يوصل لصاحب الاستراحة، ونرد عليك بعد موافقته.':'«طلب حجز» يفتح لك الواتساب برسالة جاهزة، وأنت بس ترسلها.'}</p>`);}
   $('pk').innerHTML=`<h4 class="hh">${ic('cal')}اختر اليوم والفترة</h4>${mseg('pkm')}${PK.need&&!PK.per&&!PK.d?`<p class="need" role="alert">${ic('cal')}حدد التاريخ والفترة أول: اضغط على اليوم اللي تبيه من الجدول، وبعدها اختر الفترة.</p>`:`<p class="psub">${PK.d?'':'اضغط على يوم متاح من جدول '+MN[M-1]+'.'}</p>`}<div class="pg">${g}</div>${legend(p.one,1)}${pers}${acts}${pc}`;
   $('topA').innerHTML=top;
@@ -845,6 +875,7 @@ $('dBody').addEventListener('submit',async e=>{
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'صار خطأ، حاول مرة ثانية');
     const link=`/track.html?id=${j.id}&t=${j.token}`;
+    KS.hit('b',p.id);
     try{const L=JSON.parse(localStorage.getItem('kafReqs')||'[]');L.unshift({id:j.id,t:j.token,n:p.n,d:body.booking_date});localStorage.setItem('kafReqs',JSON.stringify(L.slice(0,20)))}catch{}
     PK.form=false;
     PK.done=`<div class="done"><span class="dk">${ic('ok')}</span><h4>وصلنا طلبك #${esc(j.id)}</h4><p>${esc(p.n)} · ${dname(PK.d)} ${PK.d}/${M} · ${esc(body.period)}</p>
@@ -892,6 +923,7 @@ function tab(k){
 for(const [k,[,t,,,h]] of Object.entries(V))$(t).addEventListener('click',()=>{tab(k);history.replaceState(null,'',h);window.scrollTo({top:0,behavior:'smooth'})});
 const hk=Object.keys(V).find(k=>V[k][4]===location.hash);tab(hk||'home');
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('kafFav')||'[]'))}catch(_){}
+KS.fav(pools.filter(p=>fav.has(p.n)).map(p=>p.id)); // المحفوظة من قبل ينحسبون مرة وحدة
 const saveFav=()=>{try{localStorage.setItem('kafFav',JSON.stringify([...fav]))}catch(_){}};
 const code=p=>(String(p.n).match(/\((\d+)\)/)||[])[1]||'';
 const heart=p=>{const on=fav.has(p.n);return `<button class="hb${on?' on':''}" data-f="${esc(p.n)}" aria-pressed="${on}" aria-label="${on?'إزالة من المفضلة':'إضافة للمفضلة'}">${ic('heart')}</button>`};
@@ -956,7 +988,7 @@ $('q').addEventListener('input',gal);
 document.addEventListener('click',e=>{
   const b=e.target.closest('.hb');if(!b)return;
   e.stopPropagation();e.preventDefault();
-  const n=b.dataset.f;fav.has(n)?fav.delete(n):fav.add(n);saveFav();gal();
+  const n=b.dataset.f;fav.has(n)?fav.delete(n):fav.add(n);saveFav();if(fav.has(n))KS.fav([(pools.find(p=>p.n===n)||{}).id]);gal();
   const mh=$('dBody').querySelector('.hb');if(mh&&mh.dataset.f===n){const on=fav.has(n);mh.classList.toggle('on',on);mh.setAttribute('aria-pressed',on)}
 },true);
 // ===== أسعار صاحب الاستراحة (من لوحته) =====
