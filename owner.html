@@ -216,7 +216,7 @@ async function load(want){
   imgFile=prImgFile=null;$('rf').hidden=true;shm('');prsm('');
   pool=window.KAF_POOLS.find(p=>p.id===d.pool)||{id:d.pool,n:'استراحة',a:{}};
   for(const o of MONTHS){
-    A[o.mk]=Object.assign({},(d.sched?.months||{})[o.mk]||(pool.ms||{'2026-12':pool.a||{}})[o.mk]||{}); // الشهر اللي ما حفظه الراعي ياخذ جدول pools.js
+    A[o.mk]=Object.assign({},window.KAF_FIX(pool,d.sched?.u,o.mk,(d.sched?.months||{})[o.mk]||(pool.ms||{'2026-12':pool.a||{}})[o.mk]||{})); // الشهر اللي ما حفظه الراعي ياخذ جدول pools.js
     O[o.mk]=Object.assign({},A[o.mk]);
     B[o.mk]=JSON.parse(JSON.stringify((d.bookings||{})[o.mk]||{}));OB[o.mk]=JSON.stringify(B[o.mk]);
   }

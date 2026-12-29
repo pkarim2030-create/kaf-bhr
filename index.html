@@ -1007,7 +1007,7 @@ render();cards();gal();
   fetch('/api/schedules',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||!d.pools)return;let ch=0;
     for(const p of pools){const s=d.pools[p.id];if(!s)continue;ch=1;
-      p.ms=Object.assign({},p.ms,s.months||{});p.a=Object.assign({},p.ms[MK]||{});
+      p.ms=Object.assign({},p.ms,s.months||{});for(const k in p.ms)p.ms[k]=window.KAF_FIX(p,s.u,k,p.ms[k]);p.a=Object.assign({},p.ms[MK]||{});
       if(s.prices)applyPrices(p,s.prices);
       if(s.u){const t=new Date(s.u);if(!isNaN(t))p.u=t.getDate()+' '+MN[t.getMonth()]}
       if(p.e)p.e=0;}
