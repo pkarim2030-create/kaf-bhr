@@ -1,9 +1,11 @@
 // للزبائن: يرجّع جداول كل الاستراحات (قراءة بس)
 import { store, json, fail } from "../lib/core.mjs";
+import { syncFeed } from "../lib/feed.mjs";
 
 export default async (req) => {
   if (req.method !== "GET") return fail("method", 405);
   const st = store();
+  await syncFeed(st);
   const { blobs } = await st.list({ prefix: "sched/" });
   const pools = {};
   await Promise.all(

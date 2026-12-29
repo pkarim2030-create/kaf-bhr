@@ -1,6 +1,7 @@
 // صاحب الاستراحة: يقرأ ويعدّل جداول استراحاته هو بس، وأرقامه
 // الاستراحة المختارة تيي في الرابط ?pool=r8، ولازم تكون من استراحات الحساب
 import { store, json, fail, verify, cleanMonths, cleanPhones, cleanBookings, cleanSources, cleanPrices, poolsOf, labelsOf, body } from "../lib/core.mjs";
+import { syncFeed } from "../lib/feed.mjs";
 
 export default async (req) => {
   const tok = await verify(req);
@@ -21,6 +22,7 @@ export default async (req) => {
   const pkey = "price/" + pool; // الأسعار: عامة، تطلع للزبائن في /api/schedules
 
   if (req.method === "GET") {
+    await syncFeed(st);
     const s = (await st.get(key, { type: "json" })) || null;
     const bk = (await st.get(bkey, { type: "json" })) || { months: {} };
     const pr = (await st.get(pkey, { type: "json" })) || null;
