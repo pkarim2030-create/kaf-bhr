@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f2759">
-<title>كاف البحرين</title>
+<title>كاف البحرين | حجز استراحات وبرك ومخيمات في البحرين</title>
+<meta name="description" content="احجز استراحتك في البحرين بسهولة: استراحات مع برك سباحة ومخيمات في بوري والهملة. شوف الصور والأسعار والأيام المتوفرة، واحجز على الواتساب مباشرة.">
+<link rel="canonical" href="https://kaf-bhr.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="كاف البحرين">
+<meta property="og:locale" content="ar_BH">
+<meta property="og:url" content="https://kaf-bhr.com/">
+<meta property="og:title" content="كاف البحرين | استراحات وبرك ومخيمات">
+<meta property="og:description" content="شوف الأسعار والأيام المتوفرة، واحجز على الواتساب.">
+<meta property="og:image" content="https://kaf-bhr.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaf-bhr.com/#site","url":"https://kaf-bhr.com/","name":"كاف البحرين","alternateName":["KAF BHR","Kaf Bahrain"],"inLanguage":"ar","publisher":{"@id":"https://kaf-bhr.com/#org"}},{"@type":"Organization","@id":"https://kaf-bhr.com/#org","name":"كاف البحرين","alternateName":"KAF BHR","url":"https://kaf-bhr.com/","logo":"https://kaf-bhr.com/icons/icon-512.png","areaServed":"BH","sameAs":["https://www.instagram.com/kaf_bhr","https://www.tiktok.com/@kaf_bhr"],"contactPoint":{"@type":"ContactPoint","contactType":"reservations","telephone":"+97333311820","areaServed":"BH","availableLanguage":"ar"}}]}</script>
 <meta name="claude:search" content="موقع لتوفر الاستراحات والبرك والمخيمات للشهر الحالي والجاي يتصفحه الزبون. يختار يوم أو أكثر من التقويم ويشوف المتوفر صباحاً أو مساءً، وفيه صفحة لكل الاستراحات بمميزاتها، ويضغط على أي استراحة تطلع له نافذة فيها فيديوها على انستغرام وتفاصيلها، وفيه صفحة لجدول كل استراحة. تصميم كحلي ورمادي بشريط جانبي وبطاقات، أشبه بلوحة حجوزات أو تقويم إتاحة.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
@@ -111,7 +124,14 @@ main{position:relative;isolation:isolate;padding:28px clamp(16px,3vw,40px) 48px;
 .wbh{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .wbh h3{font-size:18px;color:var(--navy)}
 .wbh button{font-weight:700;color:var(--royal);font-size:14px}
-.rc .pp2{display:flex;flex-wrap:wrap;gap:4px}.rc .pp2 i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--navy);font-weight:600}
+.rc .pp2{display:flex;flex-wrap:wrap;gap:4px}.rc .pp2 i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+/* شرح استخدام الموقع بالفيديو */
+.hw{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-weight:700;font-size:17px;color:var(--ink);text-align:start}
+.hw small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.hwp{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#1d3f8f,#0f2759)}
+.hwp svg{width:24px;height:24px;fill:#fff}
+#hwd{width:fit-content;background:#0a1a3d;overflow:hidden}
+#hwd video{display:block;width:min(calc(100vw - 24px),calc((100dvh - 24px)*9/16),484px);height:auto;aspect-ratio:9/16}
 /* الرئيسية: قوائم أفقية */
 .qk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .qk button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;background:var(--card);box-shadow:var(--sh);font-weight:700;color:var(--navy);text-align:start}
@@ -125,14 +145,20 @@ main{position:relative;isolation:isolate;padding:28px clamp(16px,3vw,40px) 48px;
 .rs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-inline:-2px;scrollbar-width:thin}
 .rs>*{scroll-snap-align:start}
 .rc{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:start}
-.rc .gv{aspect-ratio:16/10}
-.rc .rb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
-.rc h4{margin:0;font-size:16px;font-family:Alexandria,sans-serif;color:var(--ink)}
+/* بطاقة الصورة الكاملة (الرئيسية) */
+.rc{position:relative;aspect-ratio:4/5;justify-content:flex-end;isolation:isolate}
+.rc .gv{position:absolute;inset:0;aspect-ratio:auto;z-index:-1}
+.rc .gv .ci{object-position:center}
+.rc .gv .lg{width:70px;opacity:1;inset:14px 14px auto auto;filter:drop-shadow(0 1px 5px rgba(0,0,0,.6))}
+@media(hover:hover){.rc:hover .gv .ci{transform:scale(1.04)}}
+.rc .rb{padding:46px 14px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:linear-gradient(to top,rgba(7,16,42,.94),rgba(7,16,42,.66) 58%,transparent)}
+.rc h4{margin:0;font-size:19px;font-weight:800;font-family:Alexandria,sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.rc .mt,.rc .mt svg.i{color:#dbe4fa}
 .mt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}
 .mt span{display:inline-flex;align-items:center;gap:4px}
 .mt svg.i{width:15px;height:15px;color:var(--royal)}
-.rc .pz{font-size:13px;color:var(--mut)}.rc .pz b{font-family:Alexandria,sans-serif;font-size:17px;color:var(--navy)}
-.rc .wd{display:flex;flex-wrap:wrap;gap:4px}.rc .wd i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--navy);font-weight:600}
+.rc .pz{font-size:13px;color:#46527a;background:#fff;border-radius:999px;padding:3px 13px;margin-top:2px}.rc .pz b{font-family:Alexandria,sans-serif;font-size:16px;color:#0f2759}
+.rc .wd{display:flex;flex-wrap:wrap;gap:4px}.rc .wd i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
 /* البحث: الفلاتر */
 .flt{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px}
 .fg{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -226,6 +252,12 @@ pre.msg{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:1
 .pc.ec{background:transparent;box-shadow:none;border:2px dashed var(--line)}
 .pc.ec .ph .code{background:var(--soft);color:var(--mut)}
 .row{width:100%;text-align:start;cursor:pointer}
+/* صف الاستراحة في التقويم: صورة ومعلومات وسعر اليوم */
+.dr{gap:12px;padding:10px;margin-bottom:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(15,39,89,.35);justify-content:flex-start}
+.dr>img,.dr>.code{width:92px;height:100px;border-radius:13px;object-fit:cover;flex:none}
+.di{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.di>b{font-family:Alexandria,sans-serif;font-size:16px;font-weight:800;color:var(--ink)}
+.dr .mt{gap:2px 10px;font-size:12.5px}.dr .chips{justify-content:flex-start;gap:5px}.dr .chip{font-style:normal;font-size:12px;padding:3px 9px}
+.dp{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.25;color:var(--mut)}.dp b{font-family:Alexandria,sans-serif;font-size:21px;font-weight:800;color:var(--acc)}.dp small{font-size:12px}
 .row .go{color:var(--mut);margin-inline-start:6px}
 .pc[data-i]{cursor:pointer}
 dialog{border:0;padding:0;border-radius:26px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(10,26,61,.6);overflow:auto}
@@ -301,6 +333,11 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .gv .lg .n{fill:#fff}.gv .lg .g{fill:#9aa7c7}
 .gv .ci{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;transition:transform .5s}
 .gc:hover .gv .ci{transform:scale(1.04)}
+/* بطاقة الثلاث صور (البحث والمفضلة) */
+.gc .gv{aspect-ratio:4/3;min-height:0}.gc .gv>img{width:100%;height:100%;object-fit:cover;min-height:0;display:block}
+.gv.g3{display:grid;place-items:stretch;grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,2fr) minmax(0,1fr);gap:3px;background:var(--card)}
+.gv.g3>img:first-child{grid-row:span 2}
+.gv .pn{position:absolute;bottom:10px;inset-inline-end:10px;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(7,15,34,.74);color:#fff;font-size:12px;font-weight:600}.gv .pn svg.i{width:15px;height:15px}
 .gv .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,15,34,.25),rgba(7,15,34,.15) 40%,rgba(7,15,34,.7))}
 .gv .pb{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4);display:grid;place-items:center;position:relative;transition:transform .2s}
 .gc:hover .pb{transform:scale(1.08)}
@@ -487,6 +524,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
         <button class="btn pri" id="wbGo">شوف المتوفر</button>
       </form>
       <div id="wbR" hidden></div>
+      <button class="hw" id="hw"><span class="hwp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>شلون تستخدم الموقع؟<small>شرح بالفيديو خطوة خطوة، دقيقة وربع</small></span></button>
       <div class="qk" id="qk"></div>
       <div id="rails"></div>
     </section>
@@ -543,6 +581,10 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
     <div class="ih"><img src="/icons/icon-192.png" alt="" width="64" height="64"><div><h3 id="insH">حمّل تطبيق كاف البحرين</h3><p>أيقونة على شاشة جوالك، تفتح الاستراحات بضغطة وحدة.</p></div></div>
     <ol class="st" id="insSteps"></ol>
   </div>
+</dialog>
+<dialog id="hwd" aria-label="شرح استخدام الموقع">
+  <button class="xb" id="hwClose" aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <video id="hwv" src="/video/how-to.mp4" poster="/video/how-to.jpg" preload="none" controls playsinline></video>
 </dialog>
 <dialog id="dlg" aria-labelledby="dName">
   <button class="xb" id="dClose" aria-label="إغلاق"></button>
@@ -646,13 +688,19 @@ function grid(){
   }
   $('grid').innerHTML=h;
 }
+// سعر الاستراحة في يوم محدد (الأقل بين الفترات المتوفرة)
+function dayP(p,d){const s=st(p,d),v=(p.one?['A']:s==='B'?(f==='S'||f==='M'?[f]:['S','M']):[s]).map(k=>priceOf(p,d,k)?.v).filter(Boolean);return v.length?{v:Math.min(...v),from:new Set(v).size>1}:null}
+function drow(p,d){
+  const m=cim(p)[0],q=dayP(p,d);
+  return `<button class="row dr" data-i="${pools.indexOf(p)}">${m?`<img src="${esc(m)}" alt="" loading="lazy">`:`<span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>`}<span class="di"><b>${esc(p.n)}</b>${meta(p)}<span class="chips">${label(st(p,d),p.one).map(chip).join('')}</span></span>${q?`<span class="dp">${q.from?'<small>من</small>':''}<b>${q.v}</b><small>دينار</small></span>`:''}</button>`;
+}
 function side(){
   const days=[...sel].sort((a,b)=>a-b);
   $('selTitle').textContent=days.length?'المتوفر في '+(days.length===1?dname(days[0])+' '+days[0]+' '+MN[M-1]:days.length+' أيام'):'اختر يوم';
   $('selHint').textContent=f==='any'?'كل الفترات':f==='S'?'الفترة الصباحية':f==='M'?'الفترة المسائية':'الفترتين كاملة';
   $('list').innerHTML=days.map(d=>{
     const av=act.filter(p=>fits(st(p,d),f));
-    return `<div class="dblock"><h4>${dname(d)} ${d} ${MN[M-1]}<span>${av.length} متوفر</span></h4>${av.length?av.map(p=>{return `<button class="row" data-i="${pools.indexOf(p)}"><span class="nm"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</span><span class="chips">${label(st(p,d),p.one).map(chip).join('')}</span></button>`}).join(''):'<div class="empty">ما في شي متوفر بهالفترة</div>'}</div>`;
+    return `<div class="dblock"><h4>${dname(d)} ${d} ${MN[M-1]}<span>${av.length} متوفر</span></h4>${av.length?av.map(p=>drow(p,d)).join(''):'<div class="empty">ما في شي متوفر بهالفترة</div>'}</div>`;
   }).join('');
 }
 function miniG(p){
@@ -858,9 +906,9 @@ function fromP(p){
 const meta=p=>`<div class="mt">${p.ar?`<span>${ic('pin')}${esc(p.ar)}</span>`:''}${p.mx?`<span>${ic('users')}حتى ${p.mx} شخص</span>`:''}</div>`;
 function gcard(p){
     const i=pools.indexOf(p),feat=p.f||[];
-    const fp=fromP(p),from=fp?fp+' دينار':'';
+    const fp=fromP(p),from=fp?fp+' دينار':'',im=cim(p),n=(p.pics||[]).length;
     return `<article class="gc" data-i="${i}" tabindex="0" role="button" aria-label="تفاصيل ${esc(p.n)}">
-     <div class="gv">${p.img?`<img class="ci" src="${esc(p.img)}" alt="" loading="lazy"><span class="sh"></span>`:`<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg>`}${p.v&&!p.img?`<span class="pb"><svg viewBox="0 0 24 24">${P.play}</svg></span><span class="vl">${IG}فيديو</span>`:''}<span class="st ${p.e?'soon':''}">${p.e?'الجدول قريباً':'متاح للحجز'}</span>${heart(p)}</div>
+     <div class="gv${im.length>2?' g3':''}">${im.length?im.map((x,k)=>`<img src="${esc(x)}" alt="${k?'':esc(p.n)}" loading="lazy">`).join(''):`<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg>`}${n>2?`<span class="pn">${ic('photo')}${n} ${n<11?'صور':'صورة'}</span>`:''}${p.v&&!im.length?`<span class="pb"><svg viewBox="0 0 24 24">${P.play}</svg></span><span class="vl">${IG}فيديو</span>`:''}<span class="st ${p.e?'soon':''}">${p.e?'الجدول قريباً':'متاح للحجز'}</span>${heart(p)}</div>
      <div class="gb"><h3><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>
       ${meta(p)}
       ${feat.length?`<ul class="ft">${feat.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
@@ -943,10 +991,12 @@ function applyPrices(p,x){
 function wkDates(){const t=new Date(TD.y,TD.m-1,TD.d);while(![4,5,6].includes(t.getDay()))t.setDate(t.getDate()+1);const r=[];while([4,5,6].includes(t.getDay())){r.push(new Date(t));t.setDate(t.getDate()+1)}return r}
 const stAt=(p,t)=>{const v=day1((p.ms[mkOf(t.getFullYear(),t.getMonth()+1)]||{})[t.getDate()]);return p.one?one1(v):v};
 function wkDays(){return wkDates().filter(t=>t.getMonth()+1===M&&t.getFullYear()===Y).map(t=>t.getDate())}
+// صور البطاقة: المجهزة (c:1)، وإلا أول الصور من pics، وإلا غلاف الفيديو
+const cim=p=>p.c?['','-a','-b'].map(x=>`/img/card/${p.id}${x}.jpg`):(p.pics||[]).length?p.pics.slice(0,3).map(x=>x[0]):p.img?[p.img]:[];
 function rcard(p,extra=''){
   const fp=fromP(p);
   return `<article class="rc" data-i="${pools.indexOf(p)}" tabindex="0" role="button" aria-label="تفاصيل ${esc(p.n)}">
-   <div class="gv">${p.img?`<img class="ci" src="${esc(p.img)}" alt="" loading="lazy"><span class="sh"></span>`:`<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg>`}${heart(p)}</div>
+   <div class="gv">${cim(p)[0]?`<img class="ci" src="${esc(cim(p)[0])}" alt="${esc(p.n)}" loading="lazy">`:''}<svg class="lg" viewBox="310 372 695 270" aria-hidden="true">${LOGO}</svg></div>${heart(p)}
    <div class="rb"><h4>${esc(p.n)}</h4>${meta(p)}${extra}<div class="pz">${fp?`يبدأ من <b>${fp} دينار</b>`:'السعر عند الاستفسار'}</div></div></article>`;
 }
 function rails(){
@@ -990,6 +1040,11 @@ $('wb').addEventListener('submit',e=>{e.preventDefault();wbFind()});
 $('vHome').addEventListener('click',e=>{if(e.target.id==='wbX'){$('wbR').hidden=true}});
 document.addEventListener('keydown',e=>{const t=e.target.closest('.rc[data-i]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(+t.dataset.i)}});
 document.addEventListener('click',e=>{const t=e.target.closest('.rc[data-i]');if(t&&!e.target.closest('.hb'))openP(+t.dataset.i)});
+// ===== شرح استخدام الموقع =====
+$('hw').addEventListener('click',()=>{$('hwd').showModal();$('hwv').play().catch(()=>{})});
+$('hwClose').addEventListener('click',()=>$('hwd').close());
+$('hwd').addEventListener('click',e=>{if(e.target===$('hwd'))$('hwd').close()});
+$('hwd').addEventListener('close',()=>$('hwv').pause());
 // ===== طلباتي =====
 function reqs(){
   const RST={pending:'بانتظار صاحب الاستراحة',approved:'انقبل · بانتظار الدفع',paid:'مؤكد',rejected:'مرفوض',cancelled:'ملغي'};
