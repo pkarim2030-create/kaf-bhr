@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f2759">
-<title>كاف البحرين</title>
+<title>كاف البحرين | حجز استراحات وبرك ومخيمات في البحرين</title>
+<meta name="description" content="احجز استراحتك في البحرين بسهولة: استراحات مع برك سباحة ومخيمات في بوري والهملة. شوف الصور والأسعار والأيام المتوفرة، واحجز على الواتساب مباشرة.">
+<link rel="canonical" href="https://kaf-bhr.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="كاف البحرين">
+<meta property="og:locale" content="ar_BH">
+<meta property="og:url" content="https://kaf-bhr.com/">
+<meta property="og:title" content="كاف البحرين | استراحات وبرك ومخيمات">
+<meta property="og:description" content="شوف الأسعار والأيام المتوفرة، واحجز على الواتساب.">
+<meta property="og:image" content="https://kaf-bhr.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaf-bhr.com/#site","url":"https://kaf-bhr.com/","name":"كاف البحرين","alternateName":["KAF BHR","Kaf Bahrain"],"inLanguage":"ar","publisher":{"@id":"https://kaf-bhr.com/#org"}},{"@type":"Organization","@id":"https://kaf-bhr.com/#org","name":"كاف البحرين","alternateName":"KAF BHR","url":"https://kaf-bhr.com/","logo":"https://kaf-bhr.com/icons/icon-512.png","areaServed":"BH","sameAs":["https://www.instagram.com/kaf_bhr","https://www.tiktok.com/@kaf_bhr"],"contactPoint":{"@type":"ContactPoint","contactType":"reservations","telephone":"+97333311820","areaServed":"BH","availableLanguage":"ar"}}]}</script>
 <meta name="claude:search" content="موقع لتوفر الاستراحات والبرك والمخيمات للشهر الحالي والجاي يتصفحه الزبون. يختار يوم أو أكثر من التقويم ويشوف المتوفر صباحاً أو مساءً، وفيه صفحة لكل الاستراحات بمميزاتها، ويضغط على أي استراحة تطلع له نافذة فيها فيديوها على انستغرام وتفاصيلها، وفيه صفحة لجدول كل استراحة. تصميم كحلي ورمادي بشريط جانبي وبطاقات، أشبه بلوحة حجوزات أو تقويم إتاحة.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
@@ -112,6 +125,13 @@ main{position:relative;isolation:isolate;padding:28px clamp(16px,3vw,40px) 48px;
 .wbh h3{font-size:18px;color:var(--navy)}
 .wbh button{font-weight:700;color:var(--royal);font-size:14px}
 .rc .pp2{display:flex;flex-wrap:wrap;gap:4px}.rc .pp2 i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--navy);font-weight:600}
+/* شرح استخدام الموقع بالفيديو */
+.hw{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-weight:700;font-size:17px;color:var(--ink);text-align:start}
+.hw small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.hwp{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#1d3f8f,#0f2759)}
+.hwp svg{width:24px;height:24px;fill:#fff}
+#hwd{width:fit-content;background:#0a1a3d;overflow:hidden}
+#hwd video{display:block;width:min(calc(100vw - 24px),calc((100dvh - 24px)*9/16),484px);height:auto;aspect-ratio:9/16}
 /* الرئيسية: قوائم أفقية */
 .qk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .qk button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;background:var(--card);box-shadow:var(--sh);font-weight:700;color:var(--navy);text-align:start}
@@ -487,6 +507,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
         <button class="btn pri" id="wbGo">شوف المتوفر</button>
       </form>
       <div id="wbR" hidden></div>
+      <button class="hw" id="hw"><span class="hwp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>شلون تستخدم الموقع؟<small>شرح بالفيديو خطوة خطوة، دقيقة وربع</small></span></button>
       <div class="qk" id="qk"></div>
       <div id="rails"></div>
     </section>
@@ -543,6 +564,10 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
     <div class="ih"><img src="/icons/icon-192.png" alt="" width="64" height="64"><div><h3 id="insH">حمّل تطبيق كاف البحرين</h3><p>أيقونة على شاشة جوالك، تفتح الاستراحات بضغطة وحدة.</p></div></div>
     <ol class="st" id="insSteps"></ol>
   </div>
+</dialog>
+<dialog id="hwd" aria-label="شرح استخدام الموقع">
+  <button class="xb" id="hwClose" aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <video id="hwv" src="/video/how-to.mp4" poster="/video/how-to.jpg" preload="none" controls playsinline></video>
 </dialog>
 <dialog id="dlg" aria-labelledby="dName">
   <button class="xb" id="dClose" aria-label="إغلاق"></button>
@@ -990,6 +1015,11 @@ $('wb').addEventListener('submit',e=>{e.preventDefault();wbFind()});
 $('vHome').addEventListener('click',e=>{if(e.target.id==='wbX'){$('wbR').hidden=true}});
 document.addEventListener('keydown',e=>{const t=e.target.closest('.rc[data-i]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openP(+t.dataset.i)}});
 document.addEventListener('click',e=>{const t=e.target.closest('.rc[data-i]');if(t&&!e.target.closest('.hb'))openP(+t.dataset.i)});
+// ===== شرح استخدام الموقع =====
+$('hw').addEventListener('click',()=>{$('hwd').showModal();$('hwv').play().catch(()=>{})});
+$('hwClose').addEventListener('click',()=>$('hwd').close());
+$('hwd').addEventListener('click',e=>{if(e.target===$('hwd'))$('hwd').close()});
+$('hwd').addEventListener('close',()=>$('hwv').pause());
 // ===== طلباتي =====
 function reqs(){
   const RST={pending:'بانتظار صاحب الاستراحة',approved:'انقبل · بانتظار الدفع',paid:'مؤكد',rejected:'مرفوض',cancelled:'ملغي'};
