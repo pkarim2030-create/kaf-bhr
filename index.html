@@ -853,8 +853,8 @@ function renderPK(){
   let pers='';
   if(PK.d){const s=st(p,PK.d);const opts=p.one?['A']:s==='B'?['S','M']:[s];
     pers=`<div class="pp"><h5>${p.one?'فترة الحجز':'الفترات المتاحة'} يوم ${dname(PK.d)} ${PK.d}/${M}</h5>${PK.need&&!PK.per?`<p class="need" role="alert">${ic('clock')}باقي الفترة: اضغط عليها عشان نكمل.</p>`:''}<div class="po2">${opts.map(o=>`<button class="per ${o==='S'?'am':o==='M'?'pm':'ok'}${PK.per===o?' on':''}" data-per="${o}" aria-pressed="${PK.per===o}">${ic(o==='S'?'sun':o==='M'?'moon':'ok')}${perT(p,o,PK.d)}</button>`).join('')}</div></div>`;}
-  let acts=`<p class="pnote">حدد التاريخ والفترة من الجدول، وبعدها اضغط «طلب حجز» أو «استفسر» تحت.</p>`,pc='';
-  const fp=fromP(p),sq=`<button type="button" class="btn wa sq" data-need aria-label="استفسر على الواتساب">${WAI}استفسر</button>`,dt=PK.d?`${dname(PK.d)} ${PK.d}/${M}`:'';
+  let acts=`<p class="pnote">للحجز: حدد التاريخ والفترة من الجدول، وبعدها اضغط «طلب حجز» تحت. وعندك سؤال؟ اضغط «استفسر».</p>`,pc='';
+  const fp=fromP(p),dt=PK.d?`${dname(PK.d)} ${PK.d}/${M}`:'',sq=`<a class="btn wa sq" data-st="q" target="_blank" rel="noopener" aria-label="استفسر على الواتساب" href="${wa('السلام عليكم، بغيت أستفسر عن '+p.n+(PK.d?`\nالتاريخ: ${dt}/${Y}`:''))}">${WAI}استفسر</a>`;
   if(!PK.d)bar(fp?'يبدأ من':'السعر',fp?fp+' دينار':'عند الاستفسار',!fp,sq,`<button type="button" class="btn bk" data-go>اختر يومك</button>`);
   else if(!PK.per)bar(dt,'باقي الفترة',1,sq,`<button type="button" class="btn bk" data-go>اختر الفترة</button>`);
   if(PK.d&&PK.per){const pr=priceOf(p,PK.d,PK.per);
@@ -908,9 +908,8 @@ $('dBody').addEventListener('submit',async e=>{
   }catch(x){err.textContent=x.message;btn.disabled=false;btn.innerHTML=ic('ok')+'إرسال طلب الحجز'}
 });
 $('dlg').addEventListener('click',e=>{
-  const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]'),nd=e.target.closest('[data-need]');
-  if(nd){PK.need=1;renderPK();(PK.d?$('pk').querySelector('.need'):$('pk')).scrollIntoView({behavior:'smooth',block:PK.d?'center':'start'});return}
-  if(e.target.closest('[data-go]')){(PK.d&&$('pk').querySelector('.pp')||$('pk')).scrollIntoView({behavior:'smooth',block:PK.d?'center':'start'});return}
+  const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]');
+  if(e.target.closest('[data-go]')){PK.need=1;renderPK();(PK.d&&$('pk').querySelector('.pp')||$('pk')).scrollIntoView({behavior:'smooth',block:PK.d?'center':'start'});return}
   const bk=e.target.closest('[data-book]');
   if(bk){PK.form=!PK.form;renderPK();if(PK.form)setTimeout(()=>{$('bf')?.scrollIntoView({behavior:'smooth',block:'center'});$('bfName')?.focus({preventScroll:true})},50);return}
   if(d){PK.d=+d.dataset.pd;PK.per=null;PK.form=false;PK.done=null;renderPK();$('pk').querySelector('.pp')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
