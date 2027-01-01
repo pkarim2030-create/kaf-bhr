@@ -368,6 +368,11 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 .hb.on{animation:pulse .35s}
 @keyframes pulse{50%{transform:scale(1.18)}}
 .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dx{display:flex;align-items:center;gap:8px;flex:none}
+.shr{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:21px;background:var(--soft);color:var(--acc);font-weight:800;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.shr svg.i{width:19px;height:19px}
+@media(max-width:520px){.dh{gap:8px}#dName{font-size:20px;gap:8px;white-space:nowrap}.dx{gap:6px}.shr{padding:0 11px;gap:5px;font-size:14px}}
+@media(max-width:345px){#dName{font-size:17px}#dName .code{display:none}}
 .dh .hb{position:static;background:var(--soft);box-shadow:none;flex:none}
 .none{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:48px 20px;background:var(--card);border-radius:22px;box-shadow:var(--sh);color:var(--mut)}
 .none svg.i{width:34px;height:34px;color:var(--royal);margin-bottom:6px}
@@ -506,7 +511,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
   <aside>
     <div class="brand">
       <svg class="w" viewBox="310 372 695 270" aria-hidden="true"></svg>
-      <div><h1>كاف البحرين</h1><div class="en" lang="en">KAF BHR</div><p class="tl">وجهتك الأولى لعالم الاستراحات والبرك</p></div>
+      <div><h1>كاف البحرين</h1><div class="en" lang="en">KAF BHR</div><p class="tl">وجهتك الأولى للاستراحات والمخيمات</p></div>
     </div>
     <nav aria-label="الأقسام">
       <button id="tabHome" aria-current="page"></button>
@@ -634,7 +639,7 @@ setM(0);
 let act=pools.filter(p=>!p.e);
 
 // icons
-const P={photo:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 5 4"/>',cal:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pause:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',sofa:'<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18h-17z"/><path d="M6 18v2M18 18v2"/>',bed:'<path d="M3 18V7M3 13h18v5M21 18v-3.5a3 3 0 0 0-3-3h-7v1.5"/><circle cx="7" cy="10.5" r="1.8"/>',chef:'<path d="M7 14a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14v5H7z"/><path d="M7 16.5h10"/>',drop:'<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',phone:'<path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.3 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',tent:'<path d="M12 4 3 20h18z"/><path d="M12 4v16M9 20l3-6 3 6"/>',tag:'<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.5"/>',day:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect x="7" y="13" width="4" height="4" rx="1"/>'};
+const P={share:'<path d="M21 4 10.500 14.500"/><path d="M21 4l-6.500 17-4-8.500L3 9z"/>',photo:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 5 4"/>',cal:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pause:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',sofa:'<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18h-17z"/><path d="M6 18v2M18 18v2"/>',bed:'<path d="M3 18V7M3 13h18v5M21 18v-3.5a3 3 0 0 0-3-3h-7v1.5"/><circle cx="7" cy="10.5" r="1.8"/>',chef:'<path d="M7 14a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14v5H7z"/><path d="M7 16.5h10"/>',drop:'<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',phone:'<path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',chat:'<path d="M4 19.5l1.3-3.9A8 8 0 1 1 8.4 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.3 4.5 4.5 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',tent:'<path d="M12 4 3 20h18z"/><path d="M12 4v16M9 20l3-6 3 6"/>',tag:'<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.5"/>',day:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect x="7" y="13" width="4" height="4" rx="1"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 
 // logo
@@ -774,6 +779,9 @@ const KS=(()=>{
   }catch(_){return none}
 })();
 $('dlg').addEventListener('click',e=>{const a=e.target.closest('[data-st]');if(a&&pools[PK.i])KS.hit(a.dataset.st,pools[PK.i].id)});
+// مشاركة الاستراحة على الواتساب: رابط قصير (kaf-bhr.com/84) له صفحة صغيرة فيها صورة الاستراحة
+const shareU=p=>{const n=p.id.slice(1),fp=fromP(p),d=PK.d&&pools[PK.i]===p?`\n🗓 ${dname(PK.d)} ${PK.d}/${M}${PK.per==='S'?' · صباحي':PK.per==='M'?' · مسائي':''}`:'';
+  return 'https://wa.me/?text='+encodeURIComponent(`شوفوا ${p.n} 👇${p.ar?`\n📍 ${p.ar}${p.mx?` · حتى ${p.mx} شخص`:''}`:''}${fp?`\n💰 يبدأ من ${fp} دينار`:''}${d}\n\nالصور والأيام المتوفرة:\nhttps://kaf-bhr.com/${ORD.includes(p.id)?n+'?w':'#'+p.id}`)};
 function openP(i){
   const p=pools[i];if(!p)return;
   KS.hit('v',p.id);
@@ -784,7 +792,7 @@ function openP(i){
   const days=[...sel].sort((a,b)=>a-b);
   PK={i,d:selU&&days.length===1&&days[0]>=FIRST&&!NA(st(p,days[0]))?days[0]:null,per:null};
   const grp=(t,i,x)=>`<section class="gp"><h4>${ic(i)}${t}</h4><ul>${x.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></section>`;
-  $('dBody').innerHTML=`<div class="dh"><div><h3 id="dName"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>${p.loc?`<div class="loc">${ic('pin')}${esc(p.loc)}</div>`:''}</div>${heart(p)}</div>
+  $('dBody').innerHTML=`<div class="dh"><div><h3 id="dName"><span class="code">${ic(/مخيم/.test(p.n)?'tent':'home')}</span>${esc(p.n)}</h3>${p.loc?`<div class="loc">${ic('pin')}${esc(p.loc)}</div>`:''}</div><div class="dx"><a class="shr" data-shr target="_blank" rel="noopener" href="${shareU(p)}" aria-label="أرسل ${esc(p.n)} لجماعتك على الواتساب">${ic('share')}أرسلها</a>${heart(p)}</div></div>
    <section class="pk" id="pk"></section>
    ${p.prices?`<div class="prc">${p.prices.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:p.pr?`<div><h4 class="hh">الأسعار</h4><ul class="av"><li>${ic('tag')}<span>${esc(p.pr)}</span></li></ul></div>`:''}
    ${p.times?grp('أوقات الدخول والخروج','clock',p.times):''}
@@ -912,6 +920,7 @@ $('dBody').addEventListener('submit',async e=>{
   }catch(x){err.textContent=x.message;btn.disabled=false;btn.innerHTML=ic('ok')+'إرسال طلب الحجز'}
 });
 $('dlg').addEventListener('click',e=>{
+  const sh=e.target.closest('[data-shr]');if(sh){sh.href=shareU(pools[PK.i]);return}
   const d=e.target.closest('[data-pd]'),r=e.target.closest('[data-per]');
   if(e.target.closest('[data-go]')){PK.need=1;renderPK();(PK.d&&$('pk').querySelector('.pp')||$('pk')).scrollIntoView({behavior:'smooth',block:PK.d?'center':'start'});return}
   const bk=e.target.closest('[data-book]');
