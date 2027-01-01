@@ -624,7 +624,9 @@ const NOW=new Date(),TD={y:NOW.getFullYear(),m:NOW.getMonth()+1,d:NOW.getDate()}
 const mkOf=(y,m)=>y+'-'+String(m).padStart(2,'0');
 const MONTHS=[0,1].map(k=>{const t=new Date(TD.y,TD.m-1+k,1);return {y:t.getFullYear(),m:t.getMonth()+1,mk:mkOf(t.getFullYear(),t.getMonth()+1)}});
 let MI=0,Y,M,MK,FIRST,LAST,TODAY,HOL=new Set();
-const pools=window.KAF_POOLS.filter(p=>!p.hide), none=window.KAF_NONE;
+// ترتيب الاستراحات في كل الموقع: من الأكثر طلب إلى الأقل (غيّر الترتيب من هني بس)
+const ORD=['r84','r10','r85','r80','r8','r83','r6','r82','r45','r44'],ordN=p=>{const i=ORD.indexOf(p.id);return i<0?99:i};
+const pools=window.KAF_POOLS.filter(p=>!p.hide).sort((a,b)=>ordN(a)-ordN(b)), none=window.KAF_NONE;
 for(const p of pools){p.ms=p.ms||(p.a&&Object.keys(p.a).length?{'2026-12':p.a}:{});}
 function setM(i){const o=MONTHS[i];MI=i;Y=o.y;M=o.m;MK=o.mk;LAST=new Date(Y,M,0).getDate();FIRST=(Y===TD.y&&M===TD.m)?TD.d:1;TODAY=FIRST;HOL=new Set((window.KAF_HOL||{})[MK]||[]);for(const p of pools)p.a=Object.assign({},p.ms[MK]||{});}
 setM(0);
