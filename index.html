@@ -475,16 +475,16 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
 @media(max-width:860px){
  .app{display:flex;flex-direction:column}
  aside{display:contents}
- .brand{order:1;flex-direction:row;align-items:center;gap:12px;padding:18px 16px 8px;background:#10295f;color:#fff}
+ .brand{order:1;flex-direction:row;align-items:center;gap:12px;padding:12px 16px 8px;background:#10295f;color:#fff}
  .brand svg{width:74px}
  .brand h1{font-size:18px}
- .brand .tl{margin-top:4px;font-size:12px}
- .soc{order:2;margin:0;flex-direction:row;padding:4px 16px 16px;background:#10295f;color:#fff}
+ .brand .tl{display:none}
+ .soc{order:2;margin:0;flex-direction:row;padding:2px 16px 12px;background:#10295f;color:#fff}
  .soc p{display:none}
- .soc a{flex:1;min-height:42px;justify-content:center;font-size:14px}
+ .soc a{flex:1;min-height:40px;padding:6px 8px;gap:7px;justify-content:center;font-size:13px}
  .soc a span{display:none}
-  .soc{flex-wrap:wrap}
- .ins{order:-1;flex:1 1 100%;margin:0 0 6px}
+ .ins{order:-1;flex:1.25;min-height:40px;padding:6px 8px;gap:7px;font-size:13.5px;margin:0}
+ .today{display:none}
  nav{position:fixed;inset-inline:0;bottom:0;z-index:20;flex-direction:row;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(15,39,89,.45)}
  nav .dk{display:none}
  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -533,6 +533,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
     <div class="kpis" id="kpis"></div>
 
     <section class="view on" id="vHome">
+      <div id="rail0"></div>
       <form class="wb" id="wb">
         <h3>وين بتقضي يومك؟</h3>
         <div class="wf"><label>التاريخ<select id="wbD"></select></label><label>عدد الأشخاص<input id="wbN" type="number" min="1" max="300" inputmode="numeric" placeholder="مثلاً 10"></label></div>
@@ -1063,7 +1064,7 @@ function rails(){
   }
   out.push(sec('العروض','أسعار مخفّضة لفترة محدودة',pools.filter(p=>p.off).map(p=>rcard(p)),''));
   out.push(sec('فيها ألعاب','مناسبة للعائلات والأطفال',pools.filter(p=>(p.f||[]).includes('ألعاب')).map(p=>rcard(p)),'games'));
-  $('rails').innerHTML=out.join('')||'';
+  $('rail0').innerHTML=wk.length?out.shift():'';$('rails').innerHTML=out.join('')||'';
   $('qk').innerHTML=`<button data-go="cal">${ic('cal')}<span>التقويم<small>اختر يوم وشوف المتوفر</small></span></button><button data-go="pools">${ic('grid')}<span>الجداول<small>جدول كل استراحة</small></span></button>`;
 }
 $('vHome').addEventListener('click',e=>{
@@ -1127,6 +1128,9 @@ render();cards();gal();
     if($('dlg').open&&PK.i!=null)renderPK();
   }).catch(()=>{});
 }
+// رابط خاص لكل استراحة: kaf-bhr.com/#r6 يفتح صفحتها على طول
+{const go=()=>{const k=location.hash.slice(1),i=k?pools.findIndex(p=>p.id===k):-1;if(i<0)return;if($('dlg').open)$('dlg').close();openP(i)};
+  addEventListener('hashchange',go);go()}
 {
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
