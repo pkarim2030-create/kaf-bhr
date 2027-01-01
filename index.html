@@ -780,8 +780,8 @@ const KS=(()=>{
 })();
 $('dlg').addEventListener('click',e=>{const a=e.target.closest('[data-st]');if(a&&pools[PK.i])KS.hit(a.dataset.st,pools[PK.i].id)});
 // مشاركة الاستراحة على الواتساب: رابط قصير (kaf-bhr.com/84) له صفحة صغيرة فيها صورة الاستراحة
-const shareU=p=>{const n=p.id.slice(1),fp=fromP(p),d=PK.d&&pools[PK.i]===p?`\n🗓 ${dname(PK.d)} ${PK.d}/${M}${PK.per==='S'?' · صباحي':PK.per==='M'?' · مسائي':''}`:'';
-  return 'https://wa.me/?text='+encodeURIComponent(`شوفوا ${p.n} 👇${p.ar?`\n📍 ${p.ar}${p.mx?` · حتى ${p.mx} شخص`:''}`:''}${fp?`\n💰 يبدأ من ${fp} دينار`:''}${d}\n\nالصور والأيام المتوفرة:\nhttps://kaf-bhr.com/${ORD.includes(p.id)?n+'?w':'#'+p.id}`)};
+const shareU=p=>{const n=p.id.slice(1),d=PK.d&&pools[PK.i]===p?` يوم ${dname(PK.d)} ${PK.d}/${M}${PK.per==='S'?' الصبح':PK.per==='M'?' المسا':''}`:'';
+  return 'https://wa.me/?text='+encodeURIComponent(`${d?`شرايكم نروح ${p.n}${d}؟`:`شرايكم في ${p.n}؟`} 😍\n\nشوفوا الصور والفيديو وعطوني رايكم 👇\nhttps://kaf-bhr.com/${ORD.includes(p.id)?n+'?w':'#'+p.id}`)};
 function openP(i){
   const p=pools[i];if(!p)return;
   KS.hit('v',p.id);
