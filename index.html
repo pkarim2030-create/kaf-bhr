@@ -92,6 +92,7 @@ main{position:relative;isolation:isolate;padding:28px clamp(16px,3vw,40px) 48px;
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
 .top h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;color:var(--acc)}
 .top p{margin:4px 0 0;color:var(--mut)}
+main:has(#vHome.on)>.top{display:none}
 .today{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:600;font-size:14px;color:var(--mut)}
 
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -478,7 +479,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.7,.2,1)}
  .brand{order:1;flex-direction:row;align-items:center;gap:12px;padding:12px 16px 8px;background:#10295f;color:#fff}
  .brand svg{width:74px}
  .brand h1{font-size:18px}
- .brand .tl{display:none}
+ .brand .tl{margin-top:3px;font-size:12px}
  .soc{order:2;margin:0;flex-direction:row;padding:2px 16px 12px;background:#10295f;color:#fff}
  .soc p{display:none}
  .soc a{flex:1;min-height:40px;padding:6px 8px;gap:7px;justify-content:center;font-size:13px}
